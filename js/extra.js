@@ -94,7 +94,7 @@ function dayHook(){sfx('rooster');newMarket();const s=season();
  S.ord=S.ord.filter(o=>{if(o.due<day()){note(`⌛ ${o.w} hann inte få sin beställning.`);return false}return true});
  if(S.e>=2){S.crew.forEach(c=>c.xp++);if(S.crew.length&&!S.ask&&Math.random()<.25){const i=Math.floor(Math.random()*S.crew.length);S.ask={i,a:Math.max(10,Math.round(S.crew[i].sal*.2/5)*5)};note(`💬 ${S.crew[i].n} vill prata lön. Gå till Personal.`)}}}
 function tickHook(){const r=S.wx=='regn'?-.5:S.wx=='torka'&&!S.b.irr?.5:0;if(r)S.f.forEach(F=>F.p.forEach(p=>{if(p&&!ripe(p))p.t+=r}));
- if(S.e>=2&&cap2('herd'))['coop','sty','stable','fold','paddock'].forEach(b=>{if(S.an.some(a=>A[a.k][8]==b&&S.t-(a.f??a.t)>DAY*.8))feed(b,1)});
+ if(S.e>=2&&cap2('herd'))['coop','hutch','sty','stable','fold','paddock'].forEach(b=>{if(S.an.some(a=>A[a.k][8]==b&&S.t-(a.f??a.t)>DAY*.8))feed(b,1)});
  if(S.t%30==0&&S.ord.length<3)newOrder();checkAch()}
 
 // Utseende: dag/natt, årstid och väder i rubriken
