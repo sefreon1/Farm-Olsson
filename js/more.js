@@ -70,7 +70,7 @@ function repStars(){return '★'.repeat(Math.round(S.rep/20))+'☆'.repeat(5-Mat
 // ---------- Kontrakt ----------
 function offerContract(){if(lvl()<6)return;const a=avail().filter(k=>k[0]!='o');if(!a.length)return;const k=pick(a),n=2+Math.floor(Math.random()*4),pay=Math.round(item(k)[2]*n*1.6);
  S.offer={w:pick(['🛒 Lanthandeln','🏨 Hotell Strandbaden','🍽️ Restaurang Smultronstället','🏫 Skolköket']),k,n,days:5,pay,fine:Math.round(pay*.6)}}
-function acceptCon(){if(S.con)return tell('Du har redan ett kontrakt. Gör klart det först.');S.con={...S.offer,left:S.offer.days,today:0};S.offer=null;note(`✍️ Kontrakt klart: ${S.con.n} ${item(S.con.k)[1].toLowerCase()} per dag till ${S.con.w}.`);render()}
+function acceptCon(){if(S.con)return tell('Du har redan ett kontrakt. Gör klart det först.');S.con={...S.offer,left:S.offer.days,today:0,start:day()};S.offer=null;note(`✍️ Kontrakt klart: ${S.con.n} ${item(S.con.k)[1].toLowerCase()} per dag till ${S.con.w}.`);render()}
 const _to=toOrder;toOrder=k=>{if(S.con&&S.con.k==k&&S.con.today<S.con.n){S.con.today++;if(S.con.today==S.con.n)note(`✅ Dagens leverans till ${S.con.w} är klar.`);return true}return _to(k)};
 
 // ---------- Akuta uppdrag ----------
@@ -153,7 +153,7 @@ const _bM=V.budget;V.budget=()=>`<div class="card"><h2>🛡️ Försäkring</h2>
 
 // ---------- Varje dag ----------
 const _dh=dayHook;dayHook=()=>{
- if(S.con){if(S.con.today>=S.con.n){cash(S.con.pay,'Kontrakt '+S.con.w.split(' ').slice(1).join(' '));repUp(2,'Levererade enligt kontrakt')}else{cash(-S.con.fine,'Missat kontrakt');repUp(-5,'Missade en kontraktsleverans');note(`⚠️ Du missade leveransen till ${S.con.w} och fick betala ${kr(S.con.fine)}.`)}
+ if(S.con&&S.con.start===day()-1&&S.con.today<S.con.n){S.con.today=0;note(`✍️ Kontraktet med ${S.con.w} började sent igår, så den dagen räknas inte.`)}else if(S.con){if(S.con.today>=S.con.n){cash(S.con.pay,'Kontrakt '+S.con.w.split(' ').slice(1).join(' '));repUp(2,'Levererade enligt kontrakt')}else{cash(-S.con.fine,'Missat kontrakt');repUp(-5,'Missade en kontraktsleverans');note(`⚠️ Du missade leveransen till ${S.con.w} och fick betala ${kr(S.con.fine)}.`)}
   S.con.today=0;if(--S.con.left<=0){note(`✍️ Kontraktet med ${S.con.w} är slut.`);S.con=null}}
  const nO=S.ord.length;_dh();if(S.ord.length<nO)repUp(-4*(nO-S.ord.length),'Hann inte med en beställning');
  const s=season(),news=[];
