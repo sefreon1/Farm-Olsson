@@ -19,6 +19,7 @@ Ett bondespel för mobilen. Börja på ett torp och arbeta dig upp till slott: o
 - `js/version.js`, `js/check.js`, `version.json` – versionskontroll
 - `js/endgame.js` – godset efter slottet: rum, gårdar, titlar, slottsbal, travlopp, kungligt besök och nya släktled
 - `js/progress.js` – krav för att flytta och bli gods, nivåkrav för uppdrag
+- `js/scenes.js` – egna fönster: köket, jakt, fiske och bryggeriet
 - `js/boot.js` – startar spelet och pausar när skärmen släcks
 
 ## Ny version

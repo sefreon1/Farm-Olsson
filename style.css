@@ -95,3 +95,41 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;font-size:13px}
 .req{list-style:none;padding:0;margin:8px 0 0;font-size:13px}.req li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px dashed #3a2a1a22;opacity:.75}.req li.ok{opacity:1}.req b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .rq{font:700 15px var(--disp);margin:12px 0 2px}
 .emap{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.emap span{font-size:24px;background:#3a2a1a0d;border-radius:8px;padding:2px 4px;text-align:center;min-width:36px}.emap small{display:block;font-size:10px;font-weight:700}
+/* Scener */
+.scene{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--wood2);user-select:none}
+.sc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));color:#fff;font:700 18px var(--disp)}
+.sc-stage{flex:1;position:relative;overflow:hidden}
+.sc-hud{padding:10px 16px;background:#000c;color:#fff;font:700 14px var(--body);min-height:40px}
+.sc-ctl{display:flex;gap:8px;overflow-x:auto;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:var(--wood2);align-items:center;justify-content:flex-start}
+.sc-ctl .seed small{font-weight:400}.btn.big{font-size:18px;padding:14px 22px;flex:1}
+.sc-pop{position:absolute;transform:translate(-50%,-50%);font:700 18px var(--disp);color:#fff;text-shadow:0 2px 3px #000;animation:up 1.2s forwards;pointer-events:none;white-space:nowrap}.sc-pop.ok{color:#ffe07a}
+.sc-res{position:absolute;inset:12% 8% auto;background:var(--paper);border-radius:16px;padding:16px;text-align:center;box-shadow:0 10px 30px #0006;animation:fade .3s}.sc-res .big{font-size:64px}.sc-res b{font:700 20px var(--disp)}.sc-res p{margin:6px 0}
+@keyframes fade{from{opacity:0;transform:scale(.9)}}
+#toast{z-index:50}
+.fly{position:fixed;font-size:32px;z-index:45;transition:transform .5s ease-in,opacity .5s;pointer-events:none}
+/* Köket */
+.sc-kitchen .sc-stage{background:linear-gradient(transparent 68%,#8e5a2c 68%,#6e4426),repeating-conic-gradient(#f4efe4 0 25%,#e3dccb 0 50%) 0 0/44px 44px}
+.shelf{position:absolute;top:5%;left:4%;right:4%;display:flex;flex-wrap:wrap;gap:6px;background:#8e5a2c;padding:8px;border-radius:10px;box-shadow:0 6px 0 #6e4426}
+.ing{border:0;background:var(--paper);border-radius:10px;font-size:26px;width:52px;padding:4px 0;cursor:pointer}.ing small{display:block;font:700 11px var(--body);color:var(--ink)}.ing.empty{opacity:.4}
+.stove{position:absolute;left:50%;bottom:4%;width:170px;height:40px;transform:translateX(-50%);background:#333;border-radius:8px}
+.pot{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);font-size:96px;border:0;background:none;cursor:pointer;line-height:1}
+.pot.hot{filter:drop-shadow(0 0 12px #ff9a3c)}.pot.spin{animation:stir .3s}@keyframes stir{50%{transform:translateX(-50%) rotate(14deg) scale(1.05)}}
+/* Jakt */
+.sc-hunt .sc-stage{background:linear-gradient(#2b1d3a,#c2603a 40%,#3a5a2a 41%,#1f3a1a);cursor:crosshair}
+.trees{position:absolute;top:22%;left:0;right:0;font-size:64px;text-align:center;white-space:nowrap;opacity:.8}
+.bush{position:absolute;font-size:56px;transform:translate(-50%,-50%);pointer-events:none;z-index:2}
+.crit{position:absolute;transform:translate(-50%,-50%);font-size:48px;border:0;background:none;cursor:crosshair;animation:peek .25s;z-index:1;padding:8px}.crit.gone{opacity:0;transition:.2s}
+@keyframes peek{from{transform:translate(-50%,0);opacity:0}}
+/* Fiske */
+.sc-fish .sc-stage{background:linear-gradient(#bfe6f7 0 38%,#3b82b0 38%,#1d5680)}
+.sun{position:absolute;top:6%;right:10%;font-size:48px}.reeds{position:absolute;top:32%;right:6%;font-size:40px}
+.pier{position:absolute;left:0;bottom:12%;width:42%;height:18px;background:#8e5a2c;box-shadow:0 18px 0 -6px #6e4426}
+.rod{position:absolute;left:30%;bottom:15%;width:4px;height:45%;background:#5b3a1c;transform-origin:bottom;transform:rotate(38deg)}
+.bob{position:absolute;left:60%;top:52%;width:22px;height:22px;border-radius:50%;background:linear-gradient(#e33 50%,#fff 50%);box-shadow:0 0 0 6px #ffffff33;transition:transform .15s}.bob.dip{transform:translateY(14px) scale(.8);box-shadow:0 0 0 14px #ffffff55}
+/* Bryggeri */
+.sc-brew .sc-stage{background:repeating-linear-gradient(0deg,#6b3b26 0 26px,#5a3020 26px 28px),#6b3b26}
+.kettle{position:absolute;left:38%;top:50%;transform:translate(-50%,-50%);width:180px;height:180px;border-radius:50% 50% 40% 40%;background:radial-gradient(circle at 35% 30%,#f2b27a,#b8642c 60%,#7a3d14);display:grid;place-items:center;font-size:56px;box-shadow:0 10px 0 #3d1f0e}
+.kettle.boil{animation:bob 0.3s infinite}
+.thermo{position:absolute;right:14%;top:14%;bottom:14%;width:28px;border-radius:14px;background:#eee;overflow:hidden;border:3px solid #fff}
+.zone{position:absolute;left:0;right:0;bottom:56.7%;height:10%;background:#5cc05c}.mark{position:absolute;left:-4px;right:-4px;height:6px;background:#d4553a;bottom:25%;transition:bottom .2s}
+.grainbox{position:absolute;left:16px;top:16px;background:var(--paper);border-radius:999px;padding:6px 12px;font-weight:700}
