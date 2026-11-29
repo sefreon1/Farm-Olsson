@@ -122,7 +122,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;font-size:13px}
 @keyframes peek{from{transform:translate(-50%,0);opacity:0}}
 /* Fiske */
 .sc-fish .sc-stage{background:linear-gradient(#bfe6f7 0 38%,#3b82b0 38%,#1d5680)}
-.sun{position:absolute;top:6%;right:10%;font-size:48px}.reeds{position:absolute;top:32%;right:6%;font-size:40px}
+.sc-fish .sun{position:absolute;top:6%;right:10%;font-size:48px}.reeds{position:absolute;top:32%;right:6%;font-size:40px}
 .pier{position:absolute;left:0;bottom:12%;width:42%;height:18px;background:#8e5a2c;box-shadow:0 18px 0 -6px #6e4426}
 .rod{position:absolute;left:30%;bottom:15%;width:4px;height:45%;background:#5b3a1c;transform-origin:bottom;transform:rotate(38deg)}
 .bob{position:absolute;left:60%;top:52%;width:22px;height:22px;border-radius:50%;background:linear-gradient(#e33 50%,#fff 50%);box-shadow:0 0 0 6px #ffffff33;transition:transform .15s}.bob.dip{transform:translateY(14px) scale(.8);box-shadow:0 0 0 14px #ffffff55}
