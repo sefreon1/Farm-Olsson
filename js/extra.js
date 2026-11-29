@@ -45,8 +45,8 @@ function newWeather(){const s=season();S.wx=s==3?pick(['sno','sno','sol']):pick(
 
 // Uppdrag
 function avail(){const L=lvl();return [...Object.keys(C).filter(k=>L>=C[k][5]&&!(S.b.brew&&GR[k])).map(k=>'c:'+k),...(S.b.gh?Object.keys(G).filter(k=>L>=G[k][5]).map(k=>'g:'+k):[]),...(S.b.brew?Object.keys(O).filter(k=>L>=O[k][5]).map(k=>'o:'+k):[])]}
-function newOrder(){const a=avail();if(!a.length)return;const its={},n=a.length>1&&Math.random()<.5?2:1;for(let i=0;i<n;i++){const k=pick(a);its[k]=(its[k]||0)+3+Math.floor(Math.random()*(k[0]=='o'?3:8))}
- let v=0;for(const k in its)v+=item(k)[2]*its[k];S.ord.push({w:pick(WHO),its,got:{},due:day()+2+Math.floor(Math.random()*2),pay:Math.round(v*2*(.75+(S.rep??50)/200))})}
+function newOrder(){const a=avail();if(!a.length)return;const its={},n=a.length>1&&Math.random()<.5?2:1;for(let i=0;i<n;i++){const k=pick(a);its[k]=(its[k]||0)+2+Math.floor(Math.random()*(k[0]=='o'?2:5))}
+ let v=0;for(const k in its)v+=item(k)[2]*its[k];S.ord.push({w:pick(WHO),its,got:{},due:day()+3+Math.floor(Math.random()*3),pay:Math.round(v*2*(.75+(S.rep??50)/200))})}
 function toOrder(k){for(const o of S.ord)if((o.got[k]||0)<(o.its[k]||0)){o.got[k]=(o.got[k]||0)+1;
  if(Object.keys(o.its).every(x=>(o.got[x]||0)>=o.its[x])){S.ord=S.ord.filter(x=>x!==o);cash(o.pay,'Uppdrag: '+o.w.split(' ').slice(1).join(' '));S.xp+=50;stat('ord');repUp(5);note(`📜 ${o.w} tackar för leveransen! +${kr(o.pay)}`);sfx('fanfare')}return true}return false}
 
@@ -96,7 +96,7 @@ function dayHook(){sfx('rooster');newMarket();const s=season();
  if(S.e>=2){S.crew.forEach(c=>c.xp++);if(S.crew.length&&!S.ask&&Math.random()<.25){const i=Math.floor(Math.random()*S.crew.length);S.ask={i,a:Math.max(10,Math.round(S.crew[i].sal*.2/5)*5)};note(`💬 ${S.crew[i].n} vill prata lön. Gå till Personal.`)}}}
 function tickHook(){const r=S.wx=='regn'?-.5:S.wx=='torka'&&!S.b.irr?.5:0;if(r)S.f.forEach(F=>F.p.forEach(p=>{if(p&&!ripe(p))p.t+=r}));
  if(S.e>=2&&cap2('herd'))['coop','hutch','sty','stable','fold','paddock'].forEach(b=>{if(S.an.some(a=>A[a.k][8]==b&&S.t-(a.f??a.t)>DAY*.8))feed(b,1)});
- if(S.t%30==0&&S.ord.length<maxOrd())newOrder();checkAch()}
+ if(S.t%90==0&&S.ord.length<maxOrd())newOrder();checkAch()}
 
 // Utseende: dag/natt, årstid och väder i rubriken
 const SKY=[[.1,'#f6b37a','#fde2c4'],[.65,'#9fd8f0','#cdeefa'],[.75,'#e8875f','#f7c59f'],[1,'#1f2a4d','#3b4a7a']];

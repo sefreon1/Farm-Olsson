@@ -1,13 +1,17 @@
-const DAY=60,CAP=6,C={wheat:['🌾','Vete',5,12,20,1],carrot:['🥕','Morot',15,36,45,2],tomato:['🍅','Tomat',30,80,90,3],corn:['🌽','Majs',60,160,150,4],straw:['🍓','Jordgubbe',100,260,200,6],pumpkin:['🎃','Pumpa',180,480,300,8]},
+const DAY=150,CAP=6,C={wheat:['🌾','Vete',5,12,20,1],carrot:['🥕','Morot',15,36,45,2],tomato:['🍅','Tomat',30,80,90,3],corn:['🌽','Majs',60,160,150,4],straw:['🍓','Jordgubbe',100,260,200,6],pumpkin:['🎃','Pumpa',180,480,300,8]},
 A={hen:['🐔','Höna',250,'🥚',30,60,8,2,'coop'],pig:['🐖','Gris',900,'🥓',140,150,25,4,'sty'],cow:['🐄','Ko',2000,'🥛',260,180,45,6,'stable'],duck:['🦆','Anka',450,'🥚',55,75,10,3,'coop'],rabbit:['🐇','Kanin',350,'🐰',60,80,8,2,'hutch'],goose:['🪿','Gås',600,'🪶',70,90,12,3,'coop'],sheep:['🐑','Får',1100,'🧶',150,150,20,4,'fold'],goat:['🐐','Get',1300,'🧀',180,160,22,5,'fold'],horse:['🏇','Häst (ridskola)',3000,'🎟️',220,90,50,5,'paddock']},
 B={coop:['🛖','Hönsgård',400,2,'Plats för höns, gäss och ankor'],sty:['🐷','Grisstia',1200,4,'Plats för grisar'],stable:['🏚️','Ladugård',2000,6,'Kostall med plats för 6 kor'],hutch:['🐰','Kaninhus',600,2,'Plats för kaniner'],fold:['🐏','Fårhus',1800,4,'Plats för får och getter'],paddock:['🐴','Hage & ridskola',2500,5,'Plats för hästar som barn rider på'],saw:['🏭','Sågverk',3000,3,'Förädlar timmer till plankor, staket, möbler och stugor'],yard:['⚓','Båtvarv',8000,6,'Bygger båtar av plankor från sågverket'],gh:['🪴','Växthus',5000,5,'Odla apelsin, citron, lime, kiwi, ananas och mango'],brew:['🍺','MicroOlsson',6000,4,'Mikrobryggeri: köper säd från fälten och brygger öl'],fshop:['🏪','Gårdsbutik',3500,3,'Kunder köper öl, grödor och frukt för 50 % mer'],tractor:['🚜','Traktor',1200,3,'Skördar och sår ett helt fält på en gång']},
 W={hand:['🧑‍🌾','Dräng',300,60,'Skördar och sår automatiskt',1],herd:['👩‍🌾','Djurskötare',600,90,'Samlar in från djuren',5],lumber:['🪓','Skogshuggare',800,80,'Hugger mogna träd och planterar nya',4]},
 $=s=>document.querySelector(s),kr=n=>Math.round(n).toLocaleString('sv-SE')+' kr',N=()=>({n:3,p:Array(9).fill(null),c:null,h:[],k:0});
 let S,tab='farm',busy=0;
-const fresh=()=>({m:100,xp:0,t:0,f:[N()],b:{},h:{c:'#a8322a',k:'#f2efe6',u:{},g:0},seed:'wheat',an:[],wk:{hand:0,herd:0,lumber:0},e:0,w:[],inc:0,exp:0,hist:[],led:[]});
+const fresh=()=>({dayLen:150,m:100,xp:0,t:0,f:[N()],b:{},h:{c:'#a8322a',k:'#f2efe6',u:{},g:0},seed:'wheat',an:[],wk:{hand:0,herd:0,lumber:0},e:0,w:[],inc:0,exp:0,hist:[],led:[]});
 try{S=JSON.parse(localStorage.getItem('farm1'))}catch(e){}
 if(S&&S.plots){S.f=[{n:S.size,p:S.plots}];S.b={coop:+S.an.some(a=>a.k=='hen'),stable:+S.an.some(a=>a.k!='hen'),tractor:0};delete S.plots}
-S=S||fresh();S.h=S.h||{c:'#a8322a',k:'#f2efe6',u:{},g:0};if(S.b.stable&&S.an.some(a=>a.k=='pig'))S.b.sty=1;
+S=S||fresh();
+// Längre dagar (150 s i stället för 60 s): flytta alla tider så att dagnumret och det som växer blir rätt
+if(S.dayLen!=DAY){const old=S.dayLen||60,nt=Math.floor(S.t/old)*DAY+Math.round(S.t%old*DAY/old),d=nt-S.t,sh=o=>{if(o&&typeof o.t=='number')o.t+=d};
+ S.f.forEach(F=>F.p.forEach(sh));(S.an||[]).forEach(a=>{sh(a);if(typeof a.f=='number')a.f+=d});S.w=(S.w||[]).map(t=>t==null?t:t+d);(S.gh||[]).forEach(sh);
+ (S.orch||[]).forEach(o=>{sh(o);if(typeof o.p=='number')o.p+=d});['wed','hap','bj','saw','boat','kj','fish','urg'].forEach(k=>sh(S[k]));if(S.h&&typeof S.h.g=='number')S.h.g+=d;S.t=nt;S.dayLen=DAY}S.h=S.h||{c:'#a8322a',k:'#f2efe6',u:{},g:0};if(S.b.stable&&S.an.some(a=>a.k=='pig'))S.b.sty=1;
 const E=[['Torp',0,0,2,4,2,1,3],['Gård',12000,4,3,5,4,1.5,6],['Herrgård',60000,8,4,6,6,2.5,9],['Slott',250000,12,5,7,9,4,12]],TREE=240,cap=()=>E[S.e][7],IC=['🏠','🏡','🏛️','🏰'];
 if(S.e==null){S.e=1;const mx=Math.max(...S.f.map(F=>F.n));while(S.e<3&&(E[S.e][3]<S.f.length||E[S.e][4]<mx))S.e++}
 S.w=S.w||[];S.f.forEach(F=>{if(F.h==null){F.h=[];F.k=0;F.c=F.c===undefined?(S.seed||'wheat'):F.c}});S.pick=-1;

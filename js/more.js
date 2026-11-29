@@ -15,7 +15,7 @@ Object.assign(B,NB);
 const has=x=>!!S.b[K[x][4]],ORCH={apple:['🍎',100],pear:['🍐',150],cherry:['🍒',250]};
 // Gamla sparningar
 S.rep=S.rep??50;S.orch=S.orch||[];S.hives=S.hives||0;S.hacc=S.hacc||0;S.cafe=S.cafe||0;S.news=S.news||[];S.br=S.br||{};S.ins=S.ins||0;
-const yr=()=>Math.floor(day()/28),sd=()=>day()%7,maxOrd=()=>3+Math.floor(S.rep/40),repUp=n=>{S.rep=Math.max(0,Math.min(100,S.rep+n))};
+const yr=()=>Math.floor(day()/28),sd=()=>day()%7,maxOrd=()=>2+Math.floor(S.rep/50),repUp=n=>{S.rep=Math.max(0,Math.min(100,S.rep+n))};
 
 // ---------- Förklaringar ----------
 function moneyTip(){const t=[];if(S.b.cellar&&celN()>0)t.push('sälj något från jordkällaren');if(S.logs)t.push('sälj timret i skogen');if(S.f.some(F=>F.p.some(p=>p&&ripe(p))))t.push('skörda det som är klart');
@@ -64,7 +64,7 @@ cellar=function(){const ks=Object.keys(S.cel).filter(k=>S.cel[k]>0),need={};
 const THEME=[['🐣 Påskmarknaden',['a:hen','a:duck','a:rabbit','k:honey','c:carrot','k:bread']],['🌼 Midsommarfesten',['c:straw','o:lager','o:vete','k:jam','k:fish','k:smoked']],['🍂 Skördefesten',['c:pumpkin','c:corn','k:apple','k:must','k:pie','k:bread']],['🎄 Julmarknaden',['o:jul','a:sheep','k:hcake','k:ost','k:butter','g:orange']]];
 const _av=avail;avail=()=>[..._av(),...Object.keys(A).filter(k=>k!='horse'&&S.an.some(a=>a.k==k)).map(k=>'a:'+k),...Object.keys(K).filter(has).map(k=>'k:'+k)];
 const _no=newOrder;newOrder=()=>{const th=THEME[season()],a=avail(),pool=th[1].filter(k=>a.includes(k));
- if(pool.length&&Math.random()<.35){const its={};const k=pick(pool);its[k]=2+Math.floor(Math.random()*5);let v=0;for(const x in its)v+=item(x)[2]*its[x];S.ord.push({w:th[0],its,got:{},due:day()+3,pay:Math.round(v*2.5*(.75+S.rep/200))})}else _no()};
+ if(pool.length&&Math.random()<.35){const its={};const k=pick(pool);its[k]=2+Math.floor(Math.random()*4);let v=0;for(const x in its)v+=item(x)[2]*its[x];S.ord.push({w:th[0],its,got:{},due:day()+4,pay:Math.round(v*2.5*(.75+S.rep/200))})}else _no()};
 function repStars(){return '★'.repeat(Math.round(S.rep/20))+'☆'.repeat(5-Math.round(S.rep/20))}
 
 // ---------- Kontrakt ----------
