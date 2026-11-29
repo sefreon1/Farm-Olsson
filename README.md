@@ -1,2 +1,13 @@
-# OlssonG-rd
-Spel där man går från fattig torpare till att äga slott
+# Farm-Olsson
+
+Ett bondespel för mobilen. Börja på ett torp och arbeta dig upp till slott: odla med växelbruk, sköt djur, hugg skog, driv sågverk, båtvarv, bryggeriet MicroOlsson och en egen gårdsbutik, och håll koll på budgeten.
+
+## Spela
+Öppna `index.html` i en webbläsare, eller slå på GitHub Pages (Settings → Pages → Branch: `main`, mapp `/`). Spelet sparas i webbläsaren. Under Budget finns en sparkod för att flytta spelet mellan enheter.
+
+## Filer
+- `index.html` – sidan
+- `style.css` – utseendet
+- `js/game.js` – grunden: fält, djur, byggnader, hem, butik, budget
+- `js/extra.js` – årstider, väder, marknadspriser, uppdrag, bedrifter, lån, djuromsorg, personal, ljud, dag/natt, sparkod
+- `js/boot.js` – startar spelet och pausar när skärmen släcks
