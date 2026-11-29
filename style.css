@@ -92,3 +92,6 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;font-size:13px}
 .has-tut main{padding-bottom:190px}.has-tut #toast{bottom:calc(220px + env(safe-area-inset-bottom,0px))}
 #fname{width:100%;box-sizing:border-box;font:700 18px var(--disp);padding:10px 12px;border-radius:10px;border:2px solid var(--gold);background:#fff;color:var(--ink)}
 .card h2 .sm{padding:4px 8px;font-size:12px;vertical-align:middle;margin-left:4px}
+.req{list-style:none;padding:0;margin:8px 0 0;font-size:13px}.req li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px dashed #3a2a1a22;opacity:.75}.req li.ok{opacity:1}.req b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rq{font:700 15px var(--disp);margin:12px 0 2px}
+.emap{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.emap span{font-size:24px;background:#3a2a1a0d;border-radius:8px;padding:2px 4px;text-align:center;min-width:36px}.emap small{display:block;font-size:10px;font-weight:700}

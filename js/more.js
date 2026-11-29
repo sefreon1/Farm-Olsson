@@ -6,6 +6,7 @@
 const AP={hen:'Ägg',duck:'Ankägg',goose:'Dun',rabbit:'Kaninungar',pig:'Bacon',cow:'Mjölk',sheep:'Ull',goat:'Getost',horse:'Ridlektion'};
 const K={apple:['🍎','Äpple',0,60,'orchard'],pear:['🍐','Päron',0,80,'orchard'],cherry:['🍒','Körsbär',0,120,'orchard'],honey:['🍯','Honung',0,180,'bees'],fish:['🐟','Fisk',0,90,'pier'],
  jam:['🫙','Sylt',0,1100,'kitchen'],must:['🧃','Äppelmust',0,350,'kitchen'],pie:['🥧','Pumpapaj',0,1800,'kitchen'],butter:['🧈','Smör',0,750,'kitchen'],ost:['🧀','Lagrad ost',0,1100,'kitchen'],bread:['🍞','Bröd',0,150,'kitchen'],smoked:['🐠','Rökt fisk',0,520,'kitchen'],hcake:['🍰','Honungskaka',0,900,'kitchen']};
+const KL={bread:5,jam:6,butter:6,must:7,smoked:8,ost:9,pie:10,hcake:11};
 const KR={jam:[{'c:straw':3},90],must:[{'k:apple':3},60],pie:[{'c:pumpkin':2,'a:hen':3},150],butter:[{'a:cow':2},90],ost:[{'a:cow':3},180],bread:[{grain:3},60],smoked:[{'k:fish':3},120],hcake:[{'k:honey':2,'a:hen':2},120]};
 const NB={kitchen:['🍳','Gårdskök',5000,5,'Laga sylt, paj, smör, ost, bröd, rökt fisk och honungskaka'],orchard:['🌳','Fruktträdgård',3000,3,'Äpple-, päron- och körsbärsträd'],bees:['🐝','Bikupor',2000,3,'Bin som gör honung'],
  pier:['🎣','Brygga & fiskesjö',3500,4,'Fiska i sjön. Har du byggt en båt fiskar du mer'],cafe:['☕','Gårdscafé',4000,4,'Besökare fikar och betalar hela dagen'],camp:['⛺','Camping',5000,5,'Campinggäster vid sjön ger pengar varje dag'],
@@ -64,7 +65,7 @@ const _no=newOrder;newOrder=()=>{const th=THEME[season()],a=avail(),pool=th[1].f
 function repStars(){return '★'.repeat(Math.round(S.rep/20))+'☆'.repeat(5-Math.round(S.rep/20))}
 
 // ---------- Kontrakt ----------
-function offerContract(){const a=avail().filter(k=>k[0]!='o');if(!a.length)return;const k=pick(a),n=2+Math.floor(Math.random()*4),pay=Math.round(item(k)[2]*n*1.6);
+function offerContract(){if(lvl()<6)return;const a=avail().filter(k=>k[0]!='o');if(!a.length)return;const k=pick(a),n=2+Math.floor(Math.random()*4),pay=Math.round(item(k)[2]*n*1.6);
  S.offer={w:pick(['🛒 Lanthandeln','🏨 Hotell Strandbaden','🍽️ Restaurang Smultronstället','🏫 Skolköket']),k,n,days:5,pay,fine:Math.round(pay*.6)}}
 function acceptCon(){if(S.con)return tell('Du har redan ett kontrakt. Gör klart det först.');S.con={...S.offer,left:S.offer.days,today:0};S.offer=null;note(`✍️ Kontrakt klart: ${S.con.n} ${item(S.con.k)[1].toLowerCase()} per dag till ${S.con.w}.`);render()}
 const _to=toOrder;toOrder=k=>{if(S.con&&S.con.k==k&&S.con.today<S.con.n){S.con.today++;if(S.con.today==S.con.n)note(`✅ Dagens leverans till ${S.con.w} är klar.`);return true}return _to(k)};
@@ -76,13 +77,13 @@ function helpUrg(el){if(!S.urg)return;cash(S.urg.pay,'Hjälpte grannen');repUp(3
 // ---------- Kök ----------
 function kHave(r){for(const k in KR[r][0]){const n=KR[r][0][k];if((k=='grain'?S.grain||0:S.cel[k]||0)<n)return false}return true}
 const ingName=k=>k=='grain'?'🌾 säd':item(k)[0]+' '+item(k)[1].toLowerCase();
-function cook(r){if(S.kj)return tell('Köket lagar redan något. Vänta tills det är klart.');const need=KR[r][0];
+function cook(r){if(lvl()<KL[r])return tell(`${K[r][1]} låses upp på nivå ${KL[r]}. Du är på nivå ${lvl()}.`);if(S.kj)return tell('Köket lagar redan något. Vänta tills det är klart.');const need=KR[r][0];
  if(!kHave(r))return tell(`Du behöver ${Object.keys(need).map(k=>need[k]+' '+ingName(k)).join(' och ')}. Råvarorna tas från jordkällaren${need.grain?' och bryggeriets säd':''}. Har du ingen jordkällare kan du inte spara råvaror.`);
  for(const k in need){if(k=='grain')S.grain-=need[k];else S.cel[k]-=need[k]}S.kj={r,t:S.t};render()}
 function cookDone(el){const j=S.kj;if(!j)return;if(S.t-j.t<KR[j.r][1])return tell(`${K[j.r][1]} är klar om ${secs(KR[j.r][1]-(S.t-j.t))}.`);S.kj=null;stat('cook');S.xp+=20;sale('k:'+j.r,el);render()}
 function kitchen(){const j=S.kj;let g='<div class="sec kok"><h3>🍳 Gårdsköket <small>Råvaror från jordkällaren</small></h3>';
  if(j){const q=Math.min(1,(S.t-j.t)/KR[j.r][1]);g+=`<div class="card" style="margin:0"><div class="row"><span class="ic">${K[j.r][0]}</span><div>${K[j.r][1]}<small>${q<1?'Lagas…':'Klart!'}</small>${q<1?`<b class="bar"><i style="width:${q*100}%"></i></b>`:''}</div><button class="btn" onclick="cookDone(this)">${q<1?'Vänta':'Ta ut'}</button></div></div>`}
- else g+='<div class="pens">'+Object.keys(KR).map(r=>`<button class="pen mp ${kHave(r)?'':'dis'}" onclick="cook('${r}')"><span>${K[r][0]}</span>${K[r][1]}<br>${Object.keys(KR[r][0]).map(k=>KR[r][0][k]+(k=='grain'?'🌾':item(k)[0])).join('+')} → ${kr(K[r][3])}</button>`).join('')+'</div>';
+ else g+='<div class="pens">'+Object.keys(KR).map(r=>`<button class="pen mp ${kHave(r)?'':'dis'}" onclick="cook('${r}')"><span>${K[r][0]}</span>${K[r][1]}<br>${lvl()<KL[r]?'Nivå '+KL[r]+'<br>':''}${Object.keys(KR[r][0]).map(k=>KR[r][0][k]+(k=='grain'?'🌾':item(k)[0])).join('+')} → ${kr(K[r][3])}</button>`).join('')+'</div>';
  return g+'</div>'}
 
 // ---------- Fruktträdgård ----------
@@ -133,8 +134,8 @@ const _farmM=V.farm;V.farm=()=>{let h=_farmM();
  const i=h.indexOf('<div class="sec skog">');return i<0?h+extra:h.slice(0,i)+extra+h.slice(i)};
 
 // ---------- Uppdrag: tidningen, kontrakt, erbjudanden ----------
-const offers=()=>{const o=[];if(S.an.length>=5)o.push(['🏫','Ta emot en skolklass','Barnen tittar på djuren.',S.school===day()?'Kom tillbaka i morgon':'',`school`,Math.round(600*(1+S.e/2))]);
- if(season()==2&&S.w.length>=4)o.push(['🦌','Hyr ut skogen till jaktlaget','En gång per höst.',S.hunt===yr()?'Redan uthyrd i år':'','hunt',1500*(1+S.e)]);return o};
+const offers=()=>{const o=[];if(lvl()>=5&&S.an.length>=5)o.push(['🏫','Ta emot en skolklass','Barnen tittar på djuren.',S.school===day()?'Kom tillbaka i morgon':'',`school`,Math.round(600*(1+S.e/2))]);
+ if(lvl()>=7&&season()==2&&S.w.length>=4)o.push(['🦌','Hyr ut skogen till jaktlaget','En gång per höst.',S.hunt===yr()?'Redan uthyrd i år':'','hunt',1500*(1+S.e)]);return o};
 function doOffer(k){const o=offers().find(x=>x[4]==k);if(!o)return tell('Erbjudandet finns inte längre.');if(o[3])return tell(o[3]+'.');if(k=='school')S.school=day();else S.hunt=yr();cash(o[5],o[1]);repUp(1);note(`${o[0]} ${o[1]}: +${kr(o[5])}`);render()}
 const _q=V.quest;V.quest=()=>{let h=`<div class="card paper"><h2>📰 Byabladet</h2>${S.news.length?S.news.map(n=>`<p>${n}</p>`).join(''):'<p>Tidningen kommer varje morgon.</p>'}</div>`;
  h+=`<div class="card"><h2>⭐ Gårdens rykte</h2><div class="row"><div>${repStars()} <small>${S.rep}/100. Levererade uppdrag och hjälp till grannarna höjer ryktet. Missade uppdrag sänker det. Bra rykte ger fler och bättre betalda beställningar.</small></div></div></div>`;
@@ -173,7 +174,7 @@ const _th=tickHook;tickHook=()=>{_th();const s=season();
  if(S.b.bees&&s!=3)S.hacc=Math.min(S.hives*3,S.hacc+S.hives/150*(S.orch.length?1.5:1));
  if(S.b.cafe&&S.t%20==0){const v=Math.round((15+Math.random()*25)*(1+S.rep/100)*(s==1?1.5:s==3?.6:1));S.m+=v;S.inc+=v;S.cafe+=v}
  if(S.urg&&S.t-S.urg.t>60){note('😕 Du hann inte hjälpa grannen.');S.urg=null}
- if(!S.urg&&S.t>120&&Math.random()<1/240){const u=pick(URG);S.urg={i:u[0],txt:u[1],t:S.t,pay:300*(S.e+1)+Math.floor(Math.random()*300)}}};
+ if(!S.urg&&lvl()>=4&&S.t>120&&Math.random()<1/240){const u=pick(URG);S.urg={i:u[0],txt:u[1],t:S.t,pay:300*(S.e+1)+Math.floor(Math.random()*300)}}};
 // Fler bedrifter
 ACH.push(['🍳','Köksmästare',()=>S.st.cook>=10,4000],['🐝','Biodlare',()=>S.st.honey>=10,2000],['🎣','Fiskelycka',()=>S.st.fish>=10,2000],['🏆','Prisvinnare',()=>S.st.win>=1,3000],['⭐','Känd i bygden',()=>S.rep>=90,8000],['🐣','Uppfödare',()=>S.st.breed>=5,3000]);
 // Efter varje ritning: förklara knappar som inte går att trycka på
