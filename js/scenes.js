@@ -41,7 +41,7 @@ function hShoot(h,b,i){if(SC.ammo<=0)return tell('Slut på patroner.');SC.ammo--
  if(h[2]<0){SC.fine+=1000;pop('❌',SPOTS[i][0],SPOTS[i][1]);tell(`Aj! Det var ${h[1]}. Den sprang hem oskadd, men du får böter på 1 000 kr. Titta noga innan du trycker.`)}else{SC.bag.push(h);pop('✔️ '+h[1],SPOTS[i][0],SPOTS[i][1],'ok')}hHud()}
 function hHud(){hud(`⏱️ ${SC.time} s · 🎯 ${SC.ammo} patroner · 🍖 ${SC.bag.reduce((a,h)=>a+h[2],0)} kött${SC.fine?` · böter ${kr(SC.fine)}`:''}`)}
 function hEnd(){if(SC.done)return;SC.done=1;SC.iv.forEach(i=>{clearInterval(i);clearTimeout(i)});SC.iv=[];const meat=SC.bag.reduce((a,h)=>a+h[2],0);S.b.hunt=1;
- for(let i=0;i<meat;i++)sale('k:vilt',null);if(SC.fine){cash(-SC.fine,'Böter på jakten');repUp(-3)}stat('hunt');if(meat)S.xp+=meat*5;
+ for(let i=0;i<meat;i++)sale('k:vilt',null);if(SC.fine){cash(-SC.fine,'Böter på jakten');repUp(-3,'Sköt fel djur på jakten')}stat('hunt');if(meat)S.xp+=meat*5;
  result('🍖','Jakten är slut',[`Du fick ${SC.bag.length} djur och ${meat} viltkött.`,SC.fine?`Böter: ${kr(SC.fine)}.`:'Inga misstag, bra jagat!',meat?(S.b.cellar&&S.cs?'Köttet ligger i jordkällaren.':'Köttet är sålt.'):'']);ctl('<button class="btn" onclick="closeScene()">Gå hem</button>')}
 
 // ---------- Fiske ----------

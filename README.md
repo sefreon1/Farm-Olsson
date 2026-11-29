@@ -27,6 +27,7 @@ Ett bondespel för mobilen. Börja på ett torp och arbeta dig upp till slott: o
 - `js/wine.js` – vinodling, vinpress och vinkällare
 - `js/staff2.js` – mer personal till bryggeri, kök, sågverk, varv, café, butik, bin, fiske, trädgård och vin
 - `js/goods.js` – så hänger varorna ihop, översikt över alla varor
+- `js/rep.js` – tips om gårdens rykte
 - `js/stable.js` – rader som scrollar i sidled står still när spelet ritas om
 - `js/boot.js` – startar spelet och pausar när skärmen släcks
 

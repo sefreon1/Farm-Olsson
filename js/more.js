@@ -15,7 +15,7 @@ Object.assign(B,NB);
 const has=x=>!!S.b[K[x][4]],ORCH={apple:['🍎',100],pear:['🍐',150],cherry:['🍒',250]};
 // Gamla sparningar
 S.rep=S.rep??50;S.orch=S.orch||[];S.hives=S.hives||0;S.hacc=S.hacc||0;S.cafe=S.cafe||0;S.news=S.news||[];S.br=S.br||{};S.ins=S.ins||0;
-const yr=()=>Math.floor(day()/28),sd=()=>day()%7,maxOrd=()=>2+Math.floor(S.rep/50),repUp=n=>{S.rep=Math.max(0,Math.min(100,S.rep+n))};
+const yr=()=>Math.floor(day()/28),sd=()=>day()%7,maxOrd=()=>2+Math.floor(S.rep/50),repUp=(n,why)=>{S.rep=Math.max(0,Math.min(100,S.rep+n));S.repLog=[[day()+1,n,why||''],...(S.repLog||[])].slice(0,6)};
 
 // ---------- Förklaringar ----------
 function moneyTip(){const t=[];if(S.b.cellar&&celN()>0)t.push('sälj något från jordkällaren');if(S.logs)t.push('sälj timret i skogen');if(S.f.some(F=>F.p.some(p=>p&&ripe(p))))t.push('skörda det som är klart');
@@ -75,7 +75,7 @@ const _to=toOrder;toOrder=k=>{if(S.con&&S.con.k==k&&S.con.today<S.con.n){S.con.t
 
 // ---------- Akuta uppdrag ----------
 const URG=[['🐄','Grannens kor har rymt ut på vägen! Hjälp till att fånga dem.'],['🔥','Det brinner i grannens halmbal! Spring och hjälp till att släcka.'],['🚗','En turist har kört fast i diket. Dra upp bilen med traktorn.',()=>S.b.tractor],['🐑','Ett lamm har fastnat i staketet hos grannen.'],['🌩️','Åskan slog ut strömmen i byn. Hjälp grannarna med ficklampor och ved.']];
-function helpUrg(el){if(!S.urg)return;cash(S.urg.pay,'Hjälpte grannen');repUp(3);float('+'+S.urg.pay,el);note(`🙏 Tack för hjälpen! +${kr(S.urg.pay)}`);S.urg=null;render()}
+function helpUrg(el){if(!S.urg)return;cash(S.urg.pay,'Hjälpte grannen');repUp(3,'Hjälpte grannen');float('+'+S.urg.pay,el);note(`🙏 Tack för hjälpen! +${kr(S.urg.pay)}`);S.urg=null;render()}
 
 // ---------- Kök ----------
 function kHave(r){for(const k in KR[r][0]){if(have(k)<KR[r][0][k])return false}return true}
@@ -116,7 +116,7 @@ const EV={wed:['💒','Bröllop',4000,15000,240,2,-1],conf:['💼','Konferens',2
 const evOk=k=>S.e>=EV[k][5]&&(EV[k][6]<0||EV[k][6]==season()),evMul=()=>S.e==3?2:1;
 function evStart(k){if(S.wed)return tell('Det pågår redan ett evenemang.');const e=EV[k];if(!evOk(k))return tell(S.e<e[5]?`${e[1]} kräver ${e[5]==3?'slott':'herrgård'}.`:`${e[1]} går bara att ordna på ${SEAS[e[6]][1].toLowerCase()}en.`);
  const c=e[2]*evMul();if(S.m<c)return tell(`${e[1]} kostar ${kr(c)} att ordna. Du har ${kr(S.m)}.`);cash(-c,e[1]+', förberedelser');S.wed={t:S.t,k};render()}
-wed=function(el){const w=S.wed;if(!w)return;const e=EV[w.k||'wed'];if(S.t-w.t<e[4])return tell(`${e[1]} pågår. Klart om ${secs(e[4]-(S.t-w.t))}.`);const p=e[3]*evMul();cash(p,e[1]);if((w.k||'wed')=='wed')stat('wed');stat('event');repUp(2);S.xp+=80;S.wed=null;float('+'+p,el);render()};
+wed=function(el){const w=S.wed;if(!w)return;const e=EV[w.k||'wed'];if(S.t-w.t<e[4])return tell(`${e[1]} pågår. Klart om ${secs(e[4]-(S.t-w.t))}.`);const p=e[3]*evMul();cash(p,e[1]);if((w.k||'wed')=='wed')stat('wed');stat('event');repUp(2,'Ordnade ett evenemang');S.xp+=80;S.wed=null;float('+'+p,el);render()};
 wedCard=function(){if(S.e<2)return '<div class="card"><h2>🎉 Evenemang</h2><small>Flytta till herrgård eller slott för att ordna bröllop, konferenser och fester.</small></div>';
  const w=S.wed;let h=`<div class="card"><h2>🎉 Evenemang på ${['','','herrgården','slottet'][S.e]}</h2>`;
  if(w){const e=EV[w.k||'wed'],q=Math.min(1,(S.t-w.t)/e[4]);h+=`<div class="row"><span class="ic">${e[0]}</span><div>${e[1]}<small>${q<1?'Pågår':'Gästerna tackar för en fin dag'}</small>${q<1?`<b class="bar"><i style="width:${q*100}%"></i></b>`:''}</div><button class="btn" onclick="wed(this)">Ta betalt · ${kr(e[3]*evMul())}</button></div>`}
@@ -139,7 +139,7 @@ const _farmM=V.farm;V.farm=()=>{let h=_farmM();
 // ---------- Uppdrag: tidningen, kontrakt, erbjudanden ----------
 const offers=()=>{const o=[];if(lvl()>=5&&S.an.length>=5)o.push(['🏫','Ta emot en skolklass','Barnen tittar på djuren.',S.school===day()?'Kom tillbaka i morgon':'',`school`,Math.round(600*(1+S.e/2))]);
  if(lvl()>=7&&season()==2&&S.w.length>=4)o.push(['🦌','Hyr ut skogen till jaktlaget','En gång per höst.',S.hunt===yr()?'Redan uthyrd i år':'','hunt',1500*(1+S.e)]);return o};
-function doOffer(k){const o=offers().find(x=>x[4]==k);if(!o)return tell('Erbjudandet finns inte längre.');if(o[3])return tell(o[3]+'.');if(k=='school')S.school=day();else S.hunt=yr();cash(o[5],o[1]);repUp(1);note(`${o[0]} ${o[1]}: +${kr(o[5])}`);render()}
+function doOffer(k){const o=offers().find(x=>x[4]==k);if(!o)return tell('Erbjudandet finns inte längre.');if(o[3])return tell(o[3]+'.');if(k=='school')S.school=day();else S.hunt=yr();cash(o[5],o[1]);repUp(1,o[1]);note(`${o[0]} ${o[1]}: +${kr(o[5])}`);render()}
 const _q=V.quest;V.quest=()=>{let h=`<div class="card paper"><h2>📰 Byabladet</h2>${S.news.length?S.news.map(n=>`<p>${n}</p>`).join(''):'<p>Tidningen kommer varje morgon.</p>'}</div>`;
  h+=`<div class="card"><h2>⭐ Gårdens rykte</h2><div class="row"><div>${repStars()} <small>${S.rep}/100. Levererade uppdrag och hjälp till grannarna höjer ryktet. Missade uppdrag sänker det. Bra rykte ger fler och bättre betalda beställningar.</small></div></div></div>`;
  if(S.con)h+=`<div class="card"><h2>✍️ Kontrakt</h2><div class="row"><div>${S.con.w}<small>${item(S.con.k)[0]} ${S.con.today}/${S.con.n} levererade idag · ${S.con.left} dagar kvar · ${kr(S.con.pay)} per dag · avgift ${kr(S.con.fine)} om du missar</small></div></div></div>`;
@@ -153,9 +153,9 @@ const _bM=V.budget;V.budget=()=>`<div class="card"><h2>🛡️ Försäkring</h2>
 
 // ---------- Varje dag ----------
 const _dh=dayHook;dayHook=()=>{
- if(S.con){if(S.con.today>=S.con.n){cash(S.con.pay,'Kontrakt '+S.con.w.split(' ').slice(1).join(' '));repUp(2)}else{cash(-S.con.fine,'Missat kontrakt');repUp(-5);note(`⚠️ Du missade leveransen till ${S.con.w} och fick betala ${kr(S.con.fine)}.`)}
+ if(S.con){if(S.con.today>=S.con.n){cash(S.con.pay,'Kontrakt '+S.con.w.split(' ').slice(1).join(' '));repUp(2,'Levererade enligt kontrakt')}else{cash(-S.con.fine,'Missat kontrakt');repUp(-5,'Missade en kontraktsleverans');note(`⚠️ Du missade leveransen till ${S.con.w} och fick betala ${kr(S.con.fine)}.`)}
   S.con.today=0;if(--S.con.left<=0){note(`✍️ Kontraktet med ${S.con.w} är slut.`);S.con=null}}
- const nO=S.ord.length;_dh();if(S.ord.length<nO)repUp(-4*(nO-S.ord.length));
+ const nO=S.ord.length;_dh();if(S.ord.length<nO)repUp(-4*(nO-S.ord.length),'Hann inte med en beställning');
  const s=season(),news=[];
  const hot=avail().sort((a,b)=>mul(b)-mul(a))[0];if(hot&&mul(hot)>1.1)news.push(`📈 ${item(hot)[1]} är hett på marknaden: ${pct(hot)} idag.`);
  if(Math.random()<.15&&S.b.brew){Object.keys(O).forEach(k=>S.mk['o:'+k]=(S.mk['o:'+k]||1)*2);news.push('🍻 Ölfestival i byn! Öl säljs för dubbelt pris idag.')}

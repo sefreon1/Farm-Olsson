@@ -173,3 +173,5 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;font-size:13px}
 #view{overflow-anchor:none;overscroll-behavior:contain}
 .ing.wide{width:110px}
 .goods{display:grid;gap:6px;margin-top:6px}.goods div{background:#3a2a1a0d;border-radius:8px;padding:6px 8px}.goods small{display:block;opacity:.75}
+.repbtn{display:block;width:100%;text-align:left;border:0;background:#3a2a1a0d;border-radius:10px;padding:10px 12px;font:700 18px var(--disp);color:var(--ink);cursor:pointer}.repbtn small{display:block;font:400 12px var(--body);opacity:.7}
+.replog{list-style:none;padding:0}
