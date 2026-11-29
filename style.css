@@ -133,3 +133,28 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;font-size:13px}
 .thermo{position:absolute;right:14%;top:14%;bottom:14%;width:28px;border-radius:14px;background:#eee;overflow:hidden;border:3px solid #fff}
 .zone{position:absolute;left:0;right:0;bottom:56.7%;height:10%;background:#5cc05c}.mark{position:absolute;left:-4px;right:-4px;height:6px;background:#d4553a;bottom:25%;transition:bottom .2s}
 .grainbox{position:absolute;left:16px;top:16px;background:var(--paper);border-radius:999px;padding:6px 12px;font-weight:700}
+/* Sågverket */
+.sc-saw .sc-stage{background:linear-gradient(#a9774a,#8a5a36 55%,#d9b98a 55%,#c9a26e)}
+.blade{position:absolute;left:50%;top:22%;width:110px;height:110px;margin-left:-55px;border-radius:50%;background:repeating-conic-gradient(#ddd 0 10deg,#888 10deg 20deg);box-shadow:0 0 0 6px #555;animation:spinb .4s linear infinite}
+@keyframes spinb{to{transform:rotate(360deg)}}.cutline{position:absolute;left:50%;top:40%;bottom:20%;border-left:2px dashed #fff8}
+.log{position:absolute;top:55%;width:40%;height:56px;border-radius:28px;background:linear-gradient(#a0662f,#6e4426);box-shadow:inset -10px 0 0 #c98a4b}.log i{position:absolute;top:-6px;bottom:-6px;width:4px;background:#e33}.log.split{opacity:.4;transition:.3s}
+.logs{position:absolute;left:16px;top:16px;background:var(--paper);border-radius:999px;padding:6px 12px;font-weight:700}
+/* Bikuporna */
+.sc-bees .sc-stage{background:linear-gradient(#bfe6f7 0 30%,#9ed36a 30%,#6fae3f)}
+.hive{position:absolute;left:6%;top:18%;font-size:60px}.flowers{position:absolute;bottom:4%;left:0;right:0;text-align:center;font-size:34px;letter-spacing:12px}
+.jar{position:absolute;font-size:38px;border:0;background:none;transform:translate(-50%,-50%);cursor:pointer;z-index:1}
+.bee{position:absolute;font-size:30px;border:0;background:none;transform:translate(-50%,-50%);z-index:2;padding:6px;cursor:pointer}.bee.calm{opacity:.35;pointer-events:none}
+/* Mjölkning */
+.sc-milk .sc-stage{background:repeating-linear-gradient(90deg,#8a3b2b 0 40px,#7a3325 40px 44px)}
+.barn{position:absolute;left:0;right:0;bottom:0;height:22%;background:#c9a26e}
+.cow{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:130px;text-align:center;line-height:1}.cow small{display:block;font:700 16px var(--disp);color:#fff;margin-top:6px}
+.bucket{position:absolute;left:50%;bottom:6%;width:90px;height:90px;transform:translateX(-50%);border-radius:0 0 18px 18px;background:#ccd;overflow:hidden;border:4px solid #889}
+#milk{position:absolute;left:0;right:0;bottom:0;height:0;background:#fff;transition:height .15s}.bucket span{position:absolute;inset:0;display:grid;place-items:center;font-size:36px;opacity:.5}
+/* Travloppet */
+.sc-race .sc-stage{background:linear-gradient(#bfe6f7 0 18%,#4f8a3a 18%)}
+.track{position:absolute;left:4%;right:4%;top:24%;bottom:10%;display:flex;flex-direction:column;gap:6px}
+.lane{flex:1;position:relative;background:#c9a26e;border-radius:8px;border:2px solid #fff6}.lane.me{background:#e2b544;border-color:#fff}
+.hn{position:absolute;left:8px;top:2px;font:700 11px var(--body);color:var(--ink)}
+.horse{position:absolute;left:0;top:50%;font-size:40px;transform:translateY(-45%) scaleX(-1);transition:left .05s linear}
+.goal{position:absolute;right:6%;top:0;bottom:0;width:6px;background:repeating-linear-gradient(#000 0 8px,#fff 8px 16px)}
+.count{position:absolute;inset:0;display:grid;place-items:center;font:700 80px var(--disp);color:#fff;text-shadow:0 4px 8px #000}
