@@ -9,7 +9,7 @@ function take(k,n){if(k=='grain'){S.grain=(S.grain||0)-n;return}const g=grapeKey
 function routeOf(k){if(k=='grain'||GR[k.slice(2)]&&k[0]=='c'&&S.b.brew)return 'blir säd i bryggeriet';if(grapeKey(k))return 'hamnar i 🧺 druvkorgen';
  if(FRUITS().includes(k)&&S.ghJ!==0&&lvl()>=6)return 'hamnar i 🧃 fruktkorgen';if(S.b.cellar&&S.cs&&S.m>=100)return 'hamnar i 🥔 jordkällaren';if(S.b.fshop&&k[0]!='a')return 'hamnar i 🏪 gårdsbutiken';return 'säljs direkt just nu'}
 function missingWhy(need){const miss=Object.keys(need).filter(k=>have(k)<need[k]);if(!miss.length)return '';
- const tips=miss.map(k=>{const src=k=='grain'?'Odla vete eller majs med bryggeriet byggt.':k[0]=='a'?`Samla in från ${PL[k.slice(2)]?PL[k.slice(2)][1]:'djuren'}.`:k[0]=='c'?`Skörda ${C[k.slice(2)][1].toLowerCase()} på fälten.`:'';return `${ingName(k)}: du har ${have(k)} och nya ${routeOf(k)}. ${src}`});
+ const tips=miss.map(k=>{const src=k=='grain'?'Odla vete eller majs med bryggeriet byggt.':k[0]=='a'?`Samla in från ${PL[k.slice(2)]?PL[k.slice(2)][1]:'djuren'}.`:k[0]=='c'?`Skörda ${C[k.slice(2)][1].toLowerCase()} på fälten.`:'';return `${ingName(k)}: du har ${have(k)}. Nya ${routeOf(k)}. ${src}`});
  let w=tips.join(' ');if(S.b.cellar&&!S.cs)w+=' Tips: slå på ”Sparar skörden” i jordkällaren så sparas varorna.';else if(S.b.cellar&&S.m<100)w+=' Just nu säljs skörden direkt eftersom kassan är under 100 kr.';return w}
 // Översikt över alla varor
 function goodsCard(){const keys=new Set();[S.cel,S.jb,S.inv].forEach(o=>Object.keys(o||{}).forEach(k=>{if(o[k]>0)keys.add(k)}));Object.keys(S.gb||{}).forEach(g=>{if(S.gb[g]>0)keys.add('k:'+g)});
