@@ -11,5 +11,6 @@ Ett bondespel för mobilen. Börja på ett torp och arbeta dig upp till slott: o
 - `js/game.js` – grunden: fält, djur, byggnader, hem, butik, budget
 - `js/extra.js` – årstider, väder, marknadspriser, uppdrag, bedrifter, lån, djuromsorg, personal, ljud, dag/natt, sparkod
 - `js/tutorial.js` – guiden för nya spelare
+- `js/cellar.js` – jordkällaren
 - `js/help.js` – guiden över menyer och delar (❓)
 - `js/boot.js` – startar spelet och pausar när skärmen släcks

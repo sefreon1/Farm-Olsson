@@ -107,7 +107,7 @@ function tap(f,i,el){const p=S.f[f].p[i];if(!p)plant(f,i);else if(ripe(p)){harve
 function collect(j,el){const a=S.an[j],d=A[a.k];if(S.t-a.t<d[5]*hm(a))return;cash(d[4],'Sålde '+d[3]);S.xp+=d[7]*2;a.t=S.t;float('+'+d[4],el);render()}
 function drive(f){if(!S.b.tractor||busy)return;const r=$('#f'+f).getBoundingClientRect(),t=document.createElement('div');busy=1;t.className='trac';t.textContent='🚜';t.style.left=r.left-40+'px';t.style.top=r.top+r.height/2-30+'px';document.body.append(t);
  t.animate([{transform:'scaleX(-1) translateX(0)'},{transform:`scaleX(-1) translateX(${-(r.width+40)}px)`}],{duration:1400,easing:'ease-in-out'}).onfinish=()=>{t.remove();busy=0;
- const F=S.f[f],c=C[F.c||'wheat'];let v=0,s=0,x=0;F.p.forEach((p,i)=>{if(ripe(p)){stat('harv');if(S.b.brew&&GR[p.c])S.grain=(S.grain||0)+GR[p.c];else if(toOrder('c:'+p.c));else if(S.b.fshop)addInv('c:'+p.c);else v+=item('c:'+p.c)[2];x+=C[p.c][5]*3;F.p[i]=null;done(f)}});
+ const F=S.f[f],c=C[F.c||'wheat'];let v=0,s=0,x=0;F.p.forEach((p,i)=>{if(ripe(p)){stat('harv');if(S.b.brew&&GR[p.c])S.grain=(S.grain||0)+GR[p.c];else if(toOrder('c:'+p.c)||toCellar('c:'+p.c));else if(S.b.fshop)addInv('c:'+p.c);else v+=item('c:'+p.c)[2];x+=C[p.c][5]*3;F.p[i]=null;done(f)}});
  F.p.forEach((p,i)=>{if(!p&&F.c&&inSeason(F.c)&&S.m+v-s>=c[2]){s+=c[2];F.p[i]={c:F.c,t:S.t}}});
  if(v)cash(v,'Traktorskörd fält '+(f+1));if(s)cash(-s,'Utsäde fält '+(f+1));S.xp+=x;if(v)float('+'+v,$('#f'+f));render()}}
 function endDay(){dayHook();if(S.till){S.led.unshift([Math.floor(S.t/DAY),'Gårdsbutiken, dagens försäljning',S.till]);S.till=0}let s=0,f=0;s=wages();if(s)cash(-s,'Löner');if(f)cash(-f,'Djurfoder');S.hist.unshift([Math.floor(S.t/DAY),S.inc,S.exp]);S.hist.length=Math.min(S.hist.length,7);S.inc=S.exp=0}
