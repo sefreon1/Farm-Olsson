@@ -83,3 +83,4 @@ header{flex-wrap:nowrap;gap:6px}.chip{padding:5px 9px;font-size:14px}#snd{paddin
 .paper{background:#fbf6e6;font-family:Georgia,serif}.paper p{margin:6px 0;border-bottom:1px dashed #3a2a1a22;padding-bottom:6px}
 header .chip{flex:none}header #day{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:430px){.sn{display:none}}
+details{margin-top:10px}summary{cursor:pointer;font-weight:700;font-size:13px}

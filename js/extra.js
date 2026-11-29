@@ -83,7 +83,8 @@ function repay(a){a=Math.min(a,S.loan,S.m);if(a<=0)return;S.loan-=a;S.m-=a;S.led
 function exportCode(){const c=btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('#code').value=c;$('#code').select();try{navigator.clipboard.writeText(c).catch(()=>{})}catch(e){}}
 function importCode(){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim()))));if(!o||!o.f)throw 0;S=o;save();location.reload()}catch(e){$('#code').value='Koden fungerade inte. Kontrollera att hela koden kom med.'}}
 const _bud=V.budget;V.budget=()=>`<div class="card"><h2>🏦 Banken</h2><div class="row"><div>Lån: ${kr(S.loan)}<small>Ränta 2 % per dag. Du kan låna upp till ${kr(loanMax())} där du bor nu.</small></div></div><div class="btns">${[10000,50000,200000].filter(a=>S.loan+a<=loanMax()).map(a=>`<button class="btn" onclick="borrow(${a})">Låna ${kr(a)}</button>`).join('')}${S.loan?`<button class="btn alt" onclick="repay(10000)">Betala 10 000 kr</button><button class="btn alt" onclick="repay(${S.loan})">Betala allt</button>`:''}</div></div>`+_bud()+
- '<div class="card"><h2>💾 Sparkod</h2><small>Kopiera koden för att flytta spelet till en annan telefon. Klistra in den där och tryck Ladda kod.</small><textarea id="code" rows="3" aria-label="Sparkod"></textarea><div class="btns"><button class="btn" onclick="exportCode()">Visa och kopiera min kod</button><button class="btn alt" onclick="importCode()">Ladda kod</button></div></div>';
+ saveCard();
+function saveCard(){return ''}
 const _shop=V.shop;V.shop=()=>market()+_shop();
 const _farm=V.farm;V.farm=()=>notes()+_farm();
 
