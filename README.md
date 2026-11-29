@@ -25,6 +25,7 @@ Ett bondespel för mobilen. Börja på ett torp och arbeta dig upp till slott: o
 - `js/breeding.js` – regler för avel: säsong, dräktighet, vila och ungar
 - `js/juice.js` – juicepressen i växthuset
 - `js/wine.js` – vinodling, vinpress och vinkällare
+- `js/staff2.js` – mer personal till bryggeri, kök, sågverk, varv, café, butik, bin, fiske, trädgård och vin
 - `js/stable.js` – rader som scrollar i sidled står still när spelet ritas om
 - `js/boot.js` – startar spelet och pausar när skärmen släcks
 
