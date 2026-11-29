@@ -17,10 +17,10 @@ V.staff=()=>{const L=lvl();let h='<div class="card"><h2>Personal</h2>'+(S.e<2?'<
 // Arbetet, varannan sekund
 const ready=(t,secs)=>S.t-t>=secs;
 function staffWork(){if(S.e<2)return;
- if(crewN('brew')&&S.b.brew){if(S.bj){if(ready(S.bj.t,O[S.bj.r][3]))brewSell(null)}else{const k=Object.keys(O).filter(k=>lvl()>=O[k][5]&&(S.grain||0)>=O[k][2]).sort((a,b)=>O[b][4]-O[a][4])[0];if(k)brewStart(k)}}
- if(crewN('cook')&&S.b.kitchen){if(S.kj){if(ready(S.kj.t,KR[S.kj.r][1]))cookDone(null)}else{const r=Object.keys(KR).filter(r=>lvl()>=KL[r]&&kHave(r)).sort((a,b)=>K[b][3]-K[a][3])[0];if(r)cook(r)}}
- if(crewN('sawer')&&S.b.saw){if(S.saw){if(ready(S.saw.t,P[S.saw.r][3])){if(S.saw.r=='plank'&&S.b.yard)toYard();else sell(null)}}else if(S.logs){const k=S.b.yard&&(S.planks||0)<16?'plank':Object.keys(P).filter(k=>lvl()>=P[k][5]&&S.logs>=P[k][2]).sort((a,b)=>P[b][4]-P[a][4])[0];if(k&&S.logs>=P[k][2])saw(k)}}
- if(crewN('boatb')&&S.b.yard){if(S.boat){if(ready(S.boat.t,Q[S.boat.r][3]))sellBoat(null)}else{const k=Object.keys(Q).filter(k=>lvl()>=Q[k][5]&&(S.planks||0)>=Q[k][2]).sort((a,b)=>Q[b][4]-Q[a][4])[0];if(k)build(k)}}
+ if(crewN('brew')&&S.b.brew){if(S.bj){if(ready(S.bj.t,O[S.bj.r][3]))brewSell(null)}else if(jobOf('brew')=='auto'){const k=Object.keys(O).filter(k=>lvl()>=O[k][5]&&(S.grain||0)>=O[k][2]).sort((a,b)=>O[b][4]-O[a][4])[0];if(k)brewStart(k)}}
+ if(crewN('cook')&&S.b.kitchen){if(S.kj){if(ready(S.kj.t,KR[S.kj.r][1]))cookDone(null)}else if(jobOf('cook')=='auto'){const r=Object.keys(KR).filter(r=>lvl()>=KL[r]&&kHave(r)).sort((a,b)=>K[b][3]-K[a][3])[0];if(r)cook(r)}}
+ if(crewN('sawer')&&S.b.saw){if(S.saw){if(ready(S.saw.t,P[S.saw.r][3])){if(S.saw.r=='plank'&&S.b.yard)toYard();else sell(null)}}else if(S.logs&&jobOf('sawer')=='auto'){const k=S.b.yard&&(S.planks||0)<16?'plank':Object.keys(P).filter(k=>lvl()>=P[k][5]&&S.logs>=P[k][2]).sort((a,b)=>P[b][4]-P[a][4])[0];if(k&&S.logs>=P[k][2])saw(k)}}
+ if(crewN('boatb')&&S.b.yard){if(S.boat){if(ready(S.boat.t,Q[S.boat.r][3]))sellBoat(null)}else if(jobOf('boatb')=='auto'){const k=Object.keys(Q).filter(k=>lvl()>=Q[k][5]&&(S.planks||0)>=Q[k][2]).sort((a,b)=>Q[b][4]-Q[a][4])[0];if(k)build(k)}}
  if(crewN('bees')&&S.b.bees&&Math.floor(S.hacc)>=Math.max(1,S.hives))honey(null);
  if(crewN('fisher')&&S.b.pier){const tm=S.st.boat?40:60;if(!S.fish)S.fish={t:S.t};else if(ready(S.fish.t,tm)){const n=(2+Math.floor(Math.random()*3))*(S.st.boat?2:1);S.fish=null;stat('fish');for(let i=0;i<n;i++)sale('k:fish',null)}}
  if(crewN('garden')){(S.gh||[]).forEach((p,i)=>{if(p&&ready(p.t,G[p.c][4]))pot(i,null)});if(season()!=3)(S.orch||[]).forEach((p,i)=>{if(p&&S.t-p.t>=300&&S.t-Math.max(p.p,p.t+180)>=120)oTap(i,null)})}

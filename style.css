@@ -175,3 +175,4 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;font-size:13px}
 .goods{display:grid;gap:6px;margin-top:6px}.goods div{background:#3a2a1a0d;border-radius:8px;padding:6px 8px}.goods small{display:block;opacity:.75}
 .repbtn{display:block;width:100%;text-align:left;border:0;background:#3a2a1a0d;border-radius:10px;padding:10px 12px;font:700 18px var(--disp);color:var(--ink);cursor:pointer}.repbtn small{display:block;font:400 12px var(--body);opacity:.7}
 .replog{list-style:none;padding:0}
+.jobs{background:#3a2a1a0d;margin:4px 0}.jobs .seed small{font-weight:400}.jobst{display:block;margin-bottom:4px;opacity:.8}
