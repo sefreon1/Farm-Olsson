@@ -1,3 +1,12 @@
+// Uppdatera bara det som har ändrats i stället för att byta ut hela sidan, så att scroll och animationer inte störs
+function morph(a,b){if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){a.replaceWith(b);return}
+ if(a.nodeType!==1){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return}
+ for(const at of [...a.attributes])if(!b.hasAttribute(at.name))a.removeAttribute(at.name);
+ for(const at of b.attributes)if(at.name=='onclick'||a.getAttribute(at.name)!==at.value)a.setAttribute(at.name,at.value);
+ if(!b.hasAttribute('onclick')&&a.onclick)a.onclick=null;if(a.disabled!==b.disabled)a.disabled=b.disabled;
+ if(a.tagName=='INPUT'||a.tagName=='TEXTAREA')return;morphKids(a,b)}
+function morphKids(a,b){const ac=[...a.childNodes],bc=[...b.childNodes];bc.forEach((n,i)=>{if(i<ac.length)morph(ac[i],n);else a.appendChild(n)});for(let i=bc.length;i<ac.length;i++)ac[i].remove()}
+function patchHTML(el,html){const t=document.createElement('div');t.innerHTML=html;morphKids(el,t)}
 const DAY=150,CAP=6,C={wheat:['🌾','Vete',5,12,20,1],carrot:['🥕','Morot',15,36,45,2],tomato:['🍅','Tomat',30,80,90,3],corn:['🌽','Majs',60,160,150,4],straw:['🍓','Jordgubbe',100,260,200,6],pumpkin:['🎃','Pumpa',180,480,300,8]},
 A={hen:['🐔','Höna',250,'🥚',30,60,8,2,'coop'],pig:['🐖','Gris',900,'🥓',140,150,25,4,'sty'],cow:['🐄','Ko',2000,'🥛',260,180,45,6,'stable'],duck:['🦆','Anka',450,'🥚',55,75,10,3,'coop'],rabbit:['🐇','Kanin',350,'🐰',60,80,8,2,'hutch'],goose:['🪿','Gås',600,'🪶',70,90,12,3,'coop'],sheep:['🐑','Får',1100,'🧶',150,150,20,4,'fold'],goat:['🐐','Get',1300,'🧀',180,160,22,5,'fold'],horse:['🏇','Häst (ridskola)',3000,'🎟️',220,90,50,5,'paddock']},
 B={coop:['🛖','Hönsgård',400,2,'Plats för höns, gäss och ankor'],sty:['🐷','Grisstia',1200,4,'Plats för grisar'],stable:['🏚️','Ladugård',2000,6,'Kostall med plats för 6 kor'],hutch:['🐰','Kaninhus',600,2,'Plats för kaniner'],fold:['🐏','Fårhus',1800,4,'Plats för får och getter'],paddock:['🐴','Hage & ridskola',2500,5,'Plats för hästar som barn rider på'],saw:['🏭','Sågverk',3000,3,'Förädlar timmer till plankor, staket, möbler och stugor'],yard:['⚓','Båtvarv',8000,6,'Bygger båtar av plankor från sågverket'],gh:['🪴','Växthus',5000,5,'Odla apelsin, citron, lime, kiwi, ananas och mango'],brew:['🍺','MicroOlsson',6000,4,'Mikrobryggeri: köper säd från fälten och brygger öl'],fshop:['🏪','Gårdsbutik',3500,3,'Kunder köper öl, grödor och frukt för 50 % mer'],tractor:['🚜','Traktor',1200,3,'Skördar och sår ett helt fält på en gång']},
@@ -166,5 +175,5 @@ const TABS=[['farm','🌻','Gård'],['home','🏡','Hem'],['shop','🛒','Butik'
 function render(){fillW();const L=lvl();$('#money').textContent='💰 '+kr(S.m);$('#lvl').textContent='⭐ '+L;
  $('#day').textContent=(S.t%DAY<DAY*.75?'☀️':'🌙')+' Dag '+(Math.floor(S.t/DAY)+1);
  $('#xp i').style.width=(S.xp-need(L-1))/(need(L)-need(L-1))*100+'%';
- const sc=$('#view').scrollTop;$('#view').innerHTML=V[tab]();$('#view').scrollTop=sc;
- $('#nav').innerHTML=TABS.map(t=>`<button class="${tab==t[0]?'on':''}" onclick="document.activeElement&&document.activeElement.blur();tab='${t[0]}';render()"><span>${t[1]}</span>${t[2]}</button>`).join('')}
+ const sc=$('#view').scrollTop;patchHTML($('#view'),V[tab]());$('#view').scrollTop=sc;
+ patchHTML($('#nav'),TABS.map(t=>`<button class="${tab==t[0]?'on':''}" onclick="document.activeElement&&document.activeElement.blur();tab='${t[0]}';render()"><span>${t[1]}</span>${t[2]}</button>`).join(''))}
