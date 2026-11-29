@@ -70,3 +70,6 @@ textarea{width:100%;box-sizing:border-box;margin-top:8px;font:12px ui-monospace,
 header{flex-wrap:nowrap;gap:6px}.chip{padding:5px 9px;font-size:14px}#snd{padding:5px 7px}
 .tut{background:var(--paper);border:3px solid var(--gold);border-radius:14px;padding:12px 14px;max-width:460px;margin:0 auto 12px;box-shadow:0 3px 0 #0002}
 .tut b{font:700 16px var(--disp)}.tut p{margin:6px 0 10px}
+#hlp{border:0;cursor:pointer;padding:5px 7px}#snd{margin-left:-2px}
+#help{overflow-y:auto;place-items:start center}#help .card{max-width:460px;width:100%;text-align:left;margin:0}
+.help h3{font:700 15px var(--disp);margin:14px 0 2px}.help .row b{font-weight:700}
