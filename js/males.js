@@ -2,6 +2,7 @@
 const MALE={hen:['🐓','Tupp'],duck:['🦆','Andrake'],goose:['🪿','Gåskarl'],rabbit:['🐇','Kaninhane'],pig:['🐗','Galt'],cow:['🐂','Tjur'],sheep:['🐏','Bagge'],goat:['🐐','Bock'],horse:['🐎','Hingst']};
 const PL={hen:['höns','hönsen'],duck:['ankor','ankorna'],goose:['gäss','gässen'],rabbit:['kaniner','kaninerna'],pig:['grisar','grisarna'],cow:['kor','korna'],sheep:['får','fåren'],goat:['getter','getterna'],horse:['hästar','hästarna']},
  art=k=>k=='sheep'?'ett':'en',def=n=>n.endsWith('e')?n+'n':n+'en',
+MN=['Kalle','Sixten','Valter','Ture','Bosse','Elvis','Rocky','Gösta','Arne','Pelle','Hugo','Totte'],mnm=()=>pick(MN),
 malePrice=k=>Math.round(A[k][2]*1.6/50)*50;
 function breedWhy(b){const ks=Object.keys(A).filter(k=>A[k][8]==b&&S.an.some(a=>a.k==k));
  for(const k of ks){const f=S.an.some(a=>a.k==k&&!a.m),m=S.an.some(a=>a.k==k&&a.m);if(f&&!m)return `För att få ungar behöver du en ${MALE[k][1].toLowerCase()} till dina ${PL[k][0]}. Hanar köper du i Butiken.`;if(m&&!f)return `${def(MALE[k][1])} behöver ${art(k)} ${A[k][1].toLowerCase()} för att det ska bli ungar.`}
