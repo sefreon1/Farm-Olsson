@@ -86,3 +86,7 @@ header .chip{flex:none}header #day{flex:0 1 auto;min-width:0;overflow:hidden;tex
 details{margin-top:10px}summary{cursor:pointer;font-weight:700;font-size:13px}
 .upd{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));top:calc(56px + env(safe-area-inset-top,0px));max-width:440px;margin:0 auto;z-index:25;border:3px solid var(--gold);background:var(--paper);color:var(--ink);border-radius:14px;padding:10px 12px;text-align:left;font:14px var(--body);box-shadow:0 6px 18px #0004;cursor:pointer}
 .upd b{display:block;font:700 15px var(--disp)}.upd small{display:block;margin-top:2px}
+#tutbar{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:15;pointer-events:none}
+#tutbar .tut{pointer-events:auto;margin:0 auto;padding:10px 12px;box-shadow:0 6px 18px #0004}
+#tutbar .tut p{margin:4px 0 8px;font-size:14px}#tutbar .tut b{font-size:15px}#tutbar .btn{padding:6px 10px;font-size:12px}
+.has-tut main{padding-bottom:190px}.has-tut #toast{bottom:calc(220px + env(safe-area-inset-bottom,0px))}

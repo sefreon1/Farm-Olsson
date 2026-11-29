@@ -10,4 +10,4 @@ const TUT=[
 if(S.tut==null)S.tut=S.t>0?99:0;
 function tutBox(){const s=TUT[S.tut];if(!s)return '';const last=S.tut==TUT.length-1;
  return `<div class="tut" role="status"><b>${s[0]} ${last?'':`Steg ${S.tut+1} av ${TUT.length-1}: `}${s[1]}</b><p>${s[2]}</p><button class="btn ${last?'':'alt'}" onclick="S.tut=99;render()">${last?'Spela':'Hoppa över guiden'}</button></div>`}
-const _rT=render;render=()=>{const s=TUT[S.tut];if(s&&s[3]()){S.tut++;sfx('pop')}_rT();const v=$('#view');if(TUT[S.tut]&&v)v.insertAdjacentHTML('afterbegin',tutBox())};
+const _rT=render;render=()=>{const s=TUT[S.tut];if(s&&s[3]()){S.tut++;sfx('pop')}_rT();let t=$('#tutbar');if(!t){document.body.insertAdjacentHTML('beforeend','<div id="tutbar"></div>');t=$('#tutbar')}const h=tutBox();if(t.dataset.h!==h){t.innerHTML=h;t.dataset.h=h}document.body.classList.toggle('has-tut',!!h)};
