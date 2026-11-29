@@ -67,7 +67,7 @@ function bDone(){SC.iv.forEach(i=>clearInterval(i));SC.iv=[];const q=SC.in/Math.
 
 // ---------- Scenerna ----------
 const SCN={
- kitchen:{t:'🍳 Gårdsköket',can:()=>S.b.kitchen?'':'Bygg Gårdsköket i Butiken först.',start(){SC.r=null;kDraw()},end(){if(SC.r)kCancel()}},
+ kitchen:{t:'🍳 Gårdsköket',can:()=>!S.b.kitchen?'Bygg Gårdsköket i Butiken först.':!S.b.cellar?'Köket lagar mat av råvaror från jordkällaren. Bygg en jordkällare i Butiken först.':'',start(){SC.r=null;kDraw()},end(){if(SC.r)kCancel()}},
  hunt:{t:'🦌 Jakt i skogen',can:()=>lvl()<7?`Jakt låses upp på nivå 7. Du är på nivå ${lvl()}.`:season()<2?'Jaktsäsongen är på hösten och vintern.':S.hunted===day()?'Du har redan jagat idag. Kom tillbaka i morgon.':S.m<500?'Jaktkortet kostar 500 kr och du har inte råd.':'',
   start(){cash(-500,'Jaktkort');S.hunted=day();Object.assign(SC,{ammo:8,time:30,bag:[],fine:0,busy:{}});
    st().innerHTML='<div class="trees">🌲🌲🌳🌲🌲🌳🌲</div>'+SPOTS.map(p=>`<div class="bush" style="left:${p[0]}%;top:${p[1]+5}%">🌿</div>`).join('');

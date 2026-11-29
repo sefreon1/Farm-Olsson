@@ -8,7 +8,7 @@ const K={apple:['🍎','Äpple',0,60,'orchard'],pear:['🍐','Päron',0,80,'orch
  jam:['🫙','Sylt',0,1100,'kitchen'],must:['🧃','Äppelmust',0,350,'kitchen'],pie:['🥧','Pumpapaj',0,1800,'kitchen'],butter:['🧈','Smör',0,750,'kitchen'],ost:['🧀','Lagrad ost',0,1100,'kitchen'],bread:['🍞','Bröd',0,150,'kitchen'],smoked:['🐠','Rökt fisk',0,520,'kitchen'],hcake:['🍰','Honungskaka',0,900,'kitchen']};
 const KL={bread:5,jam:6,butter:6,must:7,smoked:8,ost:9,pie:10,hcake:11};
 const KR={jam:[{'c:straw':3},90],must:[{'k:apple':3},60],pie:[{'c:pumpkin':2,'a:hen':3},150],butter:[{'a:cow':2},90],ost:[{'a:cow':3},180],bread:[{grain:3},60],smoked:[{'k:fish':3},120],hcake:[{'k:honey':2,'a:hen':2},120]};
-const NB={kitchen:['🍳','Gårdskök',5000,5,'Laga sylt, paj, smör, ost, bröd, rökt fisk och honungskaka'],orchard:['🌳','Fruktträdgård',3000,3,'Äpple-, päron- och körsbärsträd'],bees:['🐝','Bikupor',2000,3,'Bin som gör honung'],
+const NB={kitchen:['🍳','Gårdskök',5000,5,'Laga sylt, paj, smör, ost, bröd, rökt fisk och honungskaka av råvaror i jordkällaren (bygg den först)'],orchard:['🌳','Fruktträdgård',3000,3,'Äpple-, päron- och körsbärsträd'],bees:['🐝','Bikupor',2000,3,'Bin som gör honung'],
  pier:['🎣','Brygga & fiskesjö',3500,4,'Fiska i sjön. Har du byggt en båt fiskar du mer'],cafe:['☕','Gårdscafé',4000,4,'Besökare fikar och betalar hela dagen'],camp:['⛺','Camping',5000,5,'Campinggäster vid sjön ger pengar varje dag'],
  solar:['🔆','Solpaneler',6000,5,'Ger el att sälja varje dag, mest på sommaren'],wind:['🌬️','Vindkraftverk',15000,7,'Ger el att sälja varje dag']};
 Object.assign(B,NB);
@@ -18,6 +18,9 @@ S.rep=S.rep??50;S.orch=S.orch||[];S.hives=S.hives||0;S.hacc=S.hacc||0;S.cafe=S.c
 const yr=()=>Math.floor(day()/28),sd=()=>day()%7,maxOrd=()=>3+Math.floor(S.rep/40),repUp=n=>{S.rep=Math.max(0,Math.min(100,S.rep+n))};
 
 // ---------- Förklaringar ----------
+function moneyTip(){const t=[];if(S.b.cellar&&celN()>0)t.push('sälj något från jordkällaren');if(S.logs)t.push('sälj timret i skogen');if(S.f.some(F=>F.p.some(p=>p&&ripe(p))))t.push('skörda det som är klart');
+ if(S.an.some(a=>S.t-a.t>=A[a.k][5]*hm(a)))t.push('samla in från djuren');if(S.inv&&Object.values(S.inv).some(v=>v>0))t.push('sälj till grossisten i gårdsbutiken');if(S.b.cellar&&S.cs&&S.m<200)t.push('stäng av ”Sparar skörden” i jordkällaren så säljs skörden direkt');
+ if(!t.length)t.push(S.loan+10000<=loanMax()?'ta ett banklån under Budget':'vänta tills något har vuxit klart');return 'Tips: '+t.slice(0,2).join(' eller ')+'.'}
 function tell(m){let t=$('#toast');if(!t){document.body.insertAdjacentHTML('beforeend','<div id="toast" role="alert"></div>');t=$('#toast')}t.innerHTML=m;t.className='show';clearTimeout(tell.h);tell.h=setTimeout(()=>t.className='',4200)}
 const secs=n=>n>=60?Math.ceil(n/60)+' min':Math.ceil(n)+' s';
 function why(b){const x=b.textContent,m=x.match(/([\d  ]+) kr/),n=m?+m[1].replace(/\D/g,''):0;
@@ -30,13 +33,13 @@ function why(b){const x=b.textContent,m=x.match(/([\d  ]+) kr/),n=m?+m[1].replac
  if(/→/.test(x))return 'Du har inte tillräckligt med råvaror. Siffran före pilen visar hur många som behövs.';
  if(/Skörda/.test(x))return 'Traktorn kör redan. Vänta tills den är klar.';
  if(/Ta betalt|kr$/.test(x)&&b.closest('.row')&&b.closest('.row').querySelector('.bar'))return 'Det är inte klart än. Vänta tills mätaren är full.';
- if(n&&n>S.m)return `Du har inte råd. Det kostar ${kr(n)} och du har ${kr(S.m)}. Sälj något först, till exempel från jordkällaren.`;
+ if(n&&n>S.m)return `Du har inte råd. Det kostar ${kr(n)} och du har ${kr(S.m)}. ${moneyTip()}`;
  return 'Det går inte just nu.'}
 function explain(){document.querySelectorAll('#view button[disabled]').forEach(b=>{b.disabled=false;b.classList.add('dis');b.setAttribute('aria-disabled','true');b.onclick=e=>{e.preventDefault();tell(why(b))}})}
 const _tap=tap;tap=(f,i,el)=>{const F=S.f[f],p=F.p[i];
  if(!p){if(!F.c){tell('Välj först vilken gröda fältet ska ha. Tryck på en gröda i raden ovanför fältet.');return _tap(f,i,el)}
   if(!inSeason(F.c))return tell(`${C[F.c][1]} kan inte sås på ${SEAS[season()][1].toLowerCase()}en. ${season()==3?'På vintern vilar fälten. Använd växthuset, djuren och fabrikerna.':'Byt gröda med knappen Byt gröda.'}`),render();
-  if(S.m<C[F.c][2])return tell(`Du har inte råd med utsäde (${kr(C[F.c][2])}). Du har ${kr(S.m)}. Sälj något, till exempel från jordkällaren.`)}
+  if(S.m<C[F.c][2])return tell(`Du har inte råd med utsäde (${kr(C[F.c][2])}). Du har ${kr(S.m)}. ${moneyTip()}`)}
  else if(!ripe(p))return tell(`${C[p.c][1]} växer. Klar om ${secs(C[p.c][4]-(S.t-p.t))}.`);
  _tap(f,i,el)};
 const _col=collect;collect=(j,el)=>{const a=S.an[j],d=A[a.k],w=d[5]*hm(a)-(S.t-a.t);if(w>0)return tell(`${a.n} är inte klar än. Om ${secs(w)}.${hm(a)>1?' Djuret är hungrigt och producerar hälften så fort. Tryck på Mata.':''}`);_col(j,el)};
@@ -71,7 +74,7 @@ function acceptCon(){if(S.con)return tell('Du har redan ett kontrakt. Gör klart
 const _to=toOrder;toOrder=k=>{if(S.con&&S.con.k==k&&S.con.today<S.con.n){S.con.today++;if(S.con.today==S.con.n)note(`✅ Dagens leverans till ${S.con.w} är klar.`);return true}return _to(k)};
 
 // ---------- Akuta uppdrag ----------
-const URG=[['🐄','Grannens kor har rymt ut på vägen! Hjälp till att fånga dem.'],['🔥','Det brinner i grannens halmbal! Spring och hjälp till att släcka.'],['🚗','En turist har kört fast i diket. Dra upp bilen med traktorn.'],['🐑','Ett lamm har fastnat i staketet hos grannen.'],['🌩️','Åskan slog ut strömmen i byn. Hjälp till med reservelverket.']];
+const URG=[['🐄','Grannens kor har rymt ut på vägen! Hjälp till att fånga dem.'],['🔥','Det brinner i grannens halmbal! Spring och hjälp till att släcka.'],['🚗','En turist har kört fast i diket. Dra upp bilen med traktorn.',()=>S.b.tractor],['🐑','Ett lamm har fastnat i staketet hos grannen.'],['🌩️','Åskan slog ut strömmen i byn. Hjälp grannarna med ficklampor och ved.']];
 function helpUrg(el){if(!S.urg)return;cash(S.urg.pay,'Hjälpte grannen');repUp(3);float('+'+S.urg.pay,el);note(`🙏 Tack för hjälpen! +${kr(S.urg.pay)}`);S.urg=null;render()}
 
 // ---------- Kök ----------
@@ -158,7 +161,7 @@ const _dh=dayHook;dayHook=()=>{
  if(Math.random()<.15&&S.b.brew){Object.keys(O).forEach(k=>S.mk['o:'+k]=(S.mk['o:'+k]||1)*2);news.push('🍻 Ölfestival i byn! Öl säljs för dubbelt pris idag.')}
  if(Math.random()<.15){const before=S.ord.length;newOrder();if(S.ord.length>before){const o=S.ord[S.ord.length-1];o.w='🏨 Hotell Strandbaden (stor order)';for(const k in o.its)o.its[k]*=2;o.pay*=2;news.push('🏨 Hotell Strandbaden söker en stor leverans. Se Uppdrag.')}}
  if(!S.con&&!S.offer&&Math.random()<.3){offerContract();if(S.offer)news.push(`✍️ ${S.offer.w} söker en fast leverantör. Se Uppdrag.`)}
- if(s==2&&sd()==2)news.push('🎃 Höstmarknadens pumptävling om två dagar. Ha pumpor i jordkällaren!');
+ if(s==2&&sd()==2)news.push(S.b.cellar?'🎃 Höstmarknadens pumptävling om två dagar. Ha pumpor i jordkällaren!':'🎃 Höstmarknadens pumptävling om två dagar. Bygg en jordkällare och spara pumpor till nästa år!');
  if(s==1&&sd()==2)news.push('🐄 Djurutställning om två dagar. Kor och hästar som är matade har bäst chans.');
  if(s==2&&sd()==4){const n=S.cel['c:pumpkin']||0;if(n){S.cel['c:pumpkin']--;const won=Math.random()<.3+.1*Math.min(5,n),p=Math.round(3000*(1+S.e*.5));if(won){cash(p,'Vann pumptävlingen');stat('win');note(`🏆 Din pumpa vann höstmarknaden! +${kr(p)}`)}else note('🎃 Din pumpa kom tvåa på höstmarknaden. Bättre lycka nästa år!')}else note('🎃 Pumptävlingen var idag, men du hade ingen pumpa i jordkällaren.')}
  if(s==1&&sd()==4){const fed=S.an.filter(a=>(a.k=='cow'||a.k=='horse')&&hm(a)==1).length;if(fed){const won=Math.random()<.4+.1*fed,p=5000;if(won){cash(p,'Vann djurutställningen');stat('win');note(`🏆 Dina djur vann djurutställningen! +${kr(p)}`)}else note('🐄 Bra djur, men ingen vinst på utställningen i år.')}}
@@ -174,7 +177,7 @@ const _th=tickHook;tickHook=()=>{_th();const s=season();
  if(S.b.bees&&s!=3)S.hacc=Math.min(S.hives*3,S.hacc+S.hives/150*(S.orch.length?1.5:1));
  if(S.b.cafe&&S.t%20==0){const v=Math.round((15+Math.random()*25)*(1+S.rep/100)*(s==1?1.5:s==3?.6:1));S.m+=v;S.inc+=v;S.cafe+=v}
  if(S.urg&&S.t-S.urg.t>60){note('😕 Du hann inte hjälpa grannen.');S.urg=null}
- if(!S.urg&&lvl()>=4&&S.t>120&&Math.random()<1/240){const u=pick(URG);S.urg={i:u[0],txt:u[1],t:S.t,pay:300*(S.e+1)+Math.floor(Math.random()*300)}}};
+ if(!S.urg&&lvl()>=4&&S.t>120&&Math.random()<1/240){const ok=URG.filter(u=>!u[2]||u[2]());const u=pick(ok);S.urg={i:u[0],txt:u[1],t:S.t,pay:300*(S.e+1)+Math.floor(Math.random()*300)}}};
 // Fler bedrifter
 ACH.push(['🍳','Köksmästare',()=>S.st.cook>=10,4000],['🐝','Biodlare',()=>S.st.honey>=10,2000],['🎣','Fiskelycka',()=>S.st.fish>=10,2000],['🏆','Prisvinnare',()=>S.st.win>=1,3000],['⭐','Känd i bygden',()=>S.rep>=90,8000],['🐣','Uppfödare',()=>S.st.breed>=5,3000]);
 // Efter varje ritning: förklara knappar som inte går att trycka på
