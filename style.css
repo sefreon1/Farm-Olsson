@@ -169,3 +169,4 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;font-size:13px}
 .sc-wine .sc-stage{background:linear-gradient(#f3e2c0,#e2c48e 60%,#8e5a2c 60%,#6e4426)}
 .vat{position:absolute;left:50%;bottom:8%;width:200px;height:150px;transform:translateX(-50%);border-radius:0 0 30px 30px;border:8px solid #8e5a2c;border-top:0;background:#c9a26e;overflow:hidden}.vat span{position:absolute;inset:0;display:grid;place-items:center;font-size:34px}
 .feet{position:absolute;left:50%;bottom:30%;transform:translateX(-50%);font-size:64px}.feet.stomp{animation:stomp .2s}@keyframes stomp{50%{transform:translate(-50%,18px)}}
+.jrow{border-top:0;padding:4px 0 8px}.jrow small{color:var(--ink)}
