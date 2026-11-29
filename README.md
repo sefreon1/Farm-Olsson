@@ -15,4 +15,8 @@ Ett bondespel för mobilen. Börja på ett torp och arbeta dig upp till slott: o
 - `js/more.js` – kök, fruktträdgård, bin, fiske, turism, evenemang, energi, avel, jakt, försäkring, rykte, tidningen, kontrakt, tävlingar och förklaringar
 - `js/save.js` – spara till fil, dela som länk och påminnelse om säkerhetskopia
 - `js/help.js` – guiden över menyer och delar (❓)
+- `js/version.js`, `js/check.js`, `version.json` – versionskontroll
 - `js/boot.js` – startar spelet och pausar när skärmen släcks
+
+## Ny version
+Kör `python3 release.py "Vad som är nytt"` innan du pushar. Då höjs versionsnumret och spelarna får en ruta om att det finns en ny version.
