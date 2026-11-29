@@ -1,0 +1,30 @@
+// Farm-Olsson – vinodling: plantera vinrankor, skörda druvor, trampa dem i vinpressen och lagra vinet på fat.
+B.vine=['🍇','Vinodling',6000,7,'Plantera vinrankor, gör eget vin och lagra det på fat'];
+K.rondo=['🍇','Rondo-druvor',0,70,'vine'];K.solaris=['🍇','Solaris-druvor',0,70,'vine'];
+const GRAPE={rondo:['Rondo','rödvin',300,'Rött vin blir bättre ju längre det lagras.'],solaris:['Solaris','vitt vin',300,'Vitt vin är bäst ungt, efter cirka 3 dagar.']};
+S.vines=S.vines||[];S.barrels=S.barrels||[];
+const vSlots=()=>[2,4,6,8][S.e],bCap=()=>4+((S.rooms||{}).vink?4:0),VMAT=600,VPICK=180,grapeSeason=()=>season()==1||season()==2;
+const bAge=b=>Math.max(0,(S.t-b.t)/DAY),bMul=b=>{const d=bAge(b);return b.g=='rondo'?Math.min(4,1.5+d*.35):d<=3?1.5+d*.4:Math.max(1.2,2.7-(d-3)*.15)},bVal=b=>Math.round(b.n*K[b.g][3]*bMul(b)*((S.rooms||{}).vink?1.2:1));
+function vTap(i,el){const v=S.vines[i];if(!v){const g=GRAPE[S.vg||'rondo'];if(S.m<g[2])return tell(`En vinranka kostar ${kr(g[2])} och du har ${kr(S.m)}.`);cash(-g[2],'Vinranka '+g[0]);S.vines[i]={g:S.vg||'rondo',t:S.t,p:S.t};return render()}
+ if(S.t-v.t<VMAT)return tell(`Vinrankan växer. Den ger druvor om ${secs(VMAT-(S.t-v.t))}, på sommaren och hösten.`);if(!grapeSeason())return tell('Druvorna mognar bara på sommaren och hösten. Nu vilar vinrankorna.');
+ const w=VPICK-(S.t-Math.max(v.p,v.t+VMAT-VPICK));if(w>0)return tell(`Druvorna mognar om ${secs(w)}.`);v.p=S.t;S.xp+=5;stat('grape');for(let i=0;i<3;i++)sale('k:'+v.g,i?null:el);render()}
+function sellBarrel(i,el){const b=S.barrels[i];if(!b)return;const v=bVal(b);cash(v,`Sålde ett fat ${GRAPE[b.g][1]}`);stat('wine');S.xp+=30;float('+'+v,el);S.barrels.splice(i,1);render()}
+function vineyard(){let g=`<div class="sec vin"><h3>🍇 Vinodlingen <small>${vSlots()} rankor</small><button class="btn" onclick="scene('wine')">🍷 Vinpressen</button></h3><div class="seeds">`+
+ Object.keys(GRAPE).map(k=>`<button class="seed ${(S.vg||'rondo')==k?'on':''}" onclick="S.vg='${k}';render()"><span>🍇</span>${GRAPE[k][0]}<br><small>${GRAPE[k][1]} · ${GRAPE[k][2]} kr</small></button>`).join('')+'</div><div class="pens">';
+ for(let i=0;i<vSlots();i++){const v=S.vines[i];if(!v){g+=`<button class="pen" onclick="vTap(${i},this)"><small class="pl">Plantera</small></button>`;continue}
+  const young=S.t-v.t<VMAT,q=young?(S.t-v.t)/VMAT:Math.min(1,(S.t-Math.max(v.p,v.t+VMAT-VPICK))/VPICK),ok=!young&&q>=1&&grapeSeason();
+  g+=`<button class="pen ${ok?'t rdy':''}" onclick="vTap(${i},this)">${young?'🌱':ok?'🍇':'🌿'}<small class="nm" style="color:#fff">${GRAPE[v.g][0]}</small>${ok?'':prog(young?q:grapeSeason()?q:0)}</button>`}
+ g+='</div><h3 style="margin-top:10px">🛢️ Vinkällaren <small>'+S.barrels.length+'/'+bCap()+' fat</small></h3>';
+ g+=S.barrels.length?S.barrels.map((b,i)=>`<div class="row barrel"><span class="ic">🛢️</span><div>${GRAPE[b.g][1][0].toUpperCase()+GRAPE[b.g][1].slice(1)} från dag ${Math.floor(b.t/DAY)+1}<small>Lagrat ${bAge(b).toFixed(1).replace('.',',')} dagar · värde ×${bMul(b).toFixed(1).replace('.',',')} ${b.g=='solaris'&&bAge(b)>3?'· börjar bli för gammalt':''}</small></div><button class="btn" onclick="sellBarrel(${i},this)">Sälj ${kr(bVal(b))}</button></div>`).join(''):'<small class="crop">Inga fat än. Trampa druvor i vinpressen så lagras vinet här.</small>';
+ return g+'<small class="crop">Rankorna tar 10 minuter att växa upp och ger druvor på sommaren och hösten. Rött vin blir bättre ju längre det lagras, vitt är bäst efter ungefär 3 dagar.</small></div>'}
+// Vinpressen
+function wDraw(){st().innerHTML=`<div class="shelf">${Object.keys(GRAPE).map(k=>`<div class="ing ${S.cel['k:'+k]>=6?'':'empty'}">🍇<small>${GRAPE[k][0]} ${S.cel['k:'+k]||0}</small></div>`).join('')}</div><div class="vat" id="vat"><div class="jfill" id="must" style="background:linear-gradient(#7b1e3a,#4a0f22)"></div><span>🍇🍇🍇</span></div><div class="feet" id="feet">🦶🦶</div>`;
+ if(SC.g==null){hud(`Ett fat behöver 6 druvklasar. Vinkällaren har plats för ${bCap()-S.barrels.length} fat till.`);ctl(Object.keys(GRAPE).map(k=>`<button class="seed ${S.cel['k:'+k]>=6&&S.barrels.length<bCap()?'':'dis'}" onclick="wPick('${k}')"><span>🍷</span>${GRAPE[k][1][0].toUpperCase()+GRAPE[k][1].slice(1)}<br><small>6 ${GRAPE[k][0]}</small></button>`).join(''))}}
+function wPick(k){if(S.barrels.length>=bCap())return tell(`Vinkällaren är full (${bCap()} fat). Sälj ett fat först.`);if((S.cel['k:'+k]||0)<6)return tell(`Du behöver 6 ${GRAPE[k][0]}-druvor i jordkällaren och har ${S.cel['k:'+k]||0}. Skörda vinrankorna på sommaren och hösten.`);
+ S.cel['k:'+k]-=6;SC.g=k;SC.n=0;hud('Trampa druvorna! Tryck växelvis på vänster och höger fot.');ctl('<button class="btn big" onclick="wStomp(0)">🦶 Vänster</button><button class="btn big" onclick="wStomp(1)">Höger 🦶</button>')}
+function wStomp(s){if(SC.g==null)return;if(s===SC.last)return pop('Byt fot!',50,40);SC.last=s;SC.n++;$('#must').style.height=Math.min(100,SC.n*100/16)+'%';pop('💦',35+s*30,55);const f=$('#feet');f.classList.remove('stomp');void f.offsetWidth;f.classList.add('stomp');
+ if(SC.n>=16){const g=SC.g;SC.g=null;SC.last=null;S.barrels.push({g,t:S.t,n:6});stat('barrel');S.xp+=15;sfx('fanfare');result('🛢️',`Ett fat ${GRAPE[g][1]} lagras nu`,[GRAPE[g][3],'Du säljer fatet i vinkällaren på gårdsvyn när du vill.']);after(wDraw,2400)}}
+SCN.wine={t:'🍷 Vinpressen',can:()=>!S.b.vine?'Bygg en vinodling i Butiken först.':!S.b.cellar?'Druvorna sparas i jordkällaren innan de pressas. Bygg en jordkällare först.':'',start(){SC.g=null;wDraw()},end(){if(SC.g!=null)S.cel['k:'+SC.g]=(S.cel['k:'+SC.g]||0)+6}};
+const _farmW=V.farm;V.farm=()=>{const h=_farmW();if(!S.b.vine)return h;const i=h.indexOf('<div class="sec skog">');return i<0?h+vineyard():h.slice(0,i)+vineyard()+h.slice(i)};
+ACH.push(['🍷','Vinmakare',()=>(S.st.wine||0)>=5,6000]);
+HELP[2][1].push(['🍇','Vinodlingen','Plantera Rondo (rödvin) eller Solaris (vitt vin). Skörda druvorna på sommaren och hösten, trampa dem i vinpressen och lagra vinet på fat. Rött blir bättre med tiden, vitt är bäst ungt.']);
