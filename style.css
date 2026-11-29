@@ -172,3 +172,4 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;font-size:13px}
 .jrow{border-top:0;padding:4px 0 8px}.jrow small{color:var(--ink)}
 #view{overflow-anchor:none;overscroll-behavior:contain}
 .ing.wide{width:110px}
+.goods{display:grid;gap:6px;margin-top:6px}.goods div{background:#3a2a1a0d;border-radius:8px;padding:6px 8px}.goods small{display:block;opacity:.75}

@@ -78,11 +78,11 @@ const URG=[['🐄','Grannens kor har rymt ut på vägen! Hjälp till att fånga 
 function helpUrg(el){if(!S.urg)return;cash(S.urg.pay,'Hjälpte grannen');repUp(3);float('+'+S.urg.pay,el);note(`🙏 Tack för hjälpen! +${kr(S.urg.pay)}`);S.urg=null;render()}
 
 // ---------- Kök ----------
-function kHave(r){for(const k in KR[r][0]){const n=KR[r][0][k];if((k=='grain'?S.grain||0:S.cel[k]||0)<n)return false}return true}
+function kHave(r){for(const k in KR[r][0]){if(have(k)<KR[r][0][k])return false}return true}
 const ingName=k=>k=='grain'?'🌾 säd':item(k)[0]+' '+item(k)[1].toLowerCase();
 function cook(r){if(lvl()<KL[r])return tell(`${K[r][1]} låses upp på nivå ${KL[r]}. Du är på nivå ${lvl()}.`);if(S.kj)return tell('Köket lagar redan något. Vänta tills det är klart.');const need=KR[r][0];
- if(!kHave(r))return tell(`Du behöver ${Object.keys(need).map(k=>need[k]+' '+ingName(k)).join(' och ')}. Råvarorna tas från jordkällaren${need.grain?' och bryggeriets säd':''}. Har du ingen jordkällare kan du inte spara råvaror.`);
- for(const k in need){if(k=='grain')S.grain-=need[k];else S.cel[k]-=need[k]}S.kj={r,t:S.t};render()}
+ if(!kHave(r))return tell(`Du behöver ${Object.keys(need).map(k=>need[k]+' '+ingName(k)).join(' och ')}. ${missingWhy(need)}`);
+ for(const k in need)take(k,need[k]);S.kj={r,t:S.t};render()}
 function cookDone(el){const j=S.kj;if(!j)return;if(S.t-j.t<KR[j.r][1])return tell(`${K[j.r][1]} är klar om ${secs(KR[j.r][1]-(S.t-j.t))}.`);S.kj=null;stat('cook');S.xp+=20;sale('k:'+j.r,el);render()}
 function kitchen(){const j=S.kj;let g='<div class="sec kok"><h3>🍳 Gårdsköket <small>Råvaror från jordkällaren</small></h3>';
  if(j){const q=Math.min(1,(S.t-j.t)/KR[j.r][1]);g+=`<div class="card" style="margin:0"><div class="row"><span class="ic">${K[j.r][0]}</span><div>${K[j.r][1]}<small>${q<1?'Lagas…':'Klart!'}</small>${q<1?`<b class="bar"><i style="width:${q*100}%"></i></b>`:''}</div><button class="btn" onclick="cookDone(this)">${q<1?'Vänta':'Ta ut'}</button></div></div>`}

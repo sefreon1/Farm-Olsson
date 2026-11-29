@@ -12,16 +12,16 @@ const stars=n=>'⭐'.repeat(n)+'☆'.repeat(3-n);
 
 // ---------- Köket ----------
 const kIngs=()=>[...new Set(Object.values(KR).flatMap(r=>Object.keys(r[0])))];
-const kAmt=k=>k=='grain'?S.grain||0:S.cel[k]||0;
+const kAmt=k=>have(k);
 function kDraw(){const s=st();s.innerHTML=`<div class="shelf">${kIngs().map(k=>`<button class="ing ${kAmt(k)?'':'empty'}" onclick="ingTap('${k}',this)">${k=='grain'?'🌾':item(k)[0]}<small>${kAmt(k)}</small></button>`).join('')}</div><div class="stove"></div><button class="pot" id="pot" onclick="potTap()">🍲</button>`;
  if(!SC.r){hud('Välj vad du vill laga. Råvarorna står på hyllan och kommer från jordkällaren.');
   ctl(Object.keys(KR).map(r=>`<button class="seed ${lvl()<KL[r]||!kHave(r)?'dis':''}" onclick="pickR('${r}')"><span>${K[r][0]}</span>${K[r][1]}<br><small>${lvl()<KL[r]?'Nivå '+KL[r]:Object.keys(KR[r][0]).map(k=>KR[r][0][k]+(k=='grain'?'🌾':item(k)[0])).join('+')}</small></button>`).join(''))}}
-function pickR(r){if(lvl()<KL[r])return tell(`${K[r][1]} låses upp på nivå ${KL[r]}.`);if(!kHave(r)){const n=KR[r][0];return tell(`Till ${K[r][1].toLowerCase()} behöver du ${Object.keys(n).map(k=>n[k]+' '+ingName(k)).join(' och ')}. Spara skörd i jordkällaren${n.grain?' och säd i bryggeriet':''}.`)}
+function pickR(r){if(lvl()<KL[r])return tell(`${K[r][1]} låses upp på nivå ${KL[r]}.`);if(!kHave(r)){const n=KR[r][0];return tell(`Till ${K[r][1].toLowerCase()} behöver du ${Object.keys(n).map(k=>n[k]+' '+ingName(k)).join(' och ')}. ${missingWhy(n)}`)}
  SC.r=r;SC.need={...KR[r][0]};SC.used={};kNeed();ctl(`<button class="btn alt" onclick="kCancel()">Avbryt receptet</button>`)}
 function kNeed(){const n=SC.need,left=Object.keys(n).filter(k=>n[k]>0);hud(left.length?`${K[SC.r][0]} ${K[SC.r][1]}: tryck på hyllan och lägg i ${left.map(k=>n[k]+' '+ingName(k)).join(' och ')}.`:`Allt är i grytan! <b>Rör om</b> genom att trycka på grytan, så fort du kan.`)}
 function ingTap(k,el){if(!SC.r)return tell('Välj först vad du vill laga i raden längst ner.');if(SC.stir!=null)return tell('Allt är redan i grytan. Rör om!');
  if(!(SC.need[k]>0))return tell(`${ingName(k)} behövs inte i ${K[SC.r][1].toLowerCase()}.`);if(!kAmt(k))return tell(`Du har slut på ${ingName(k)}.`);
- if(k=='grain')S.grain--;else S.cel[k]--;SC.need[k]--;SC.used[k]=(SC.used[k]||0)+1;el.querySelector('small').textContent=kAmt(k);
+ take(k,1);SC.need[k]--;SC.used[k]=(SC.used[k]||0)+1;el.querySelector('small').textContent=kAmt(k);
  const r=el.getBoundingClientRect(),p=$('#pot').getBoundingClientRect(),f=document.createElement('div');f.className='fly';f.textContent=el.firstChild.textContent;f.style.left=r.left+'px';f.style.top=r.top+'px';document.body.append(f);
  requestAnimationFrame(()=>{f.style.transform=`translate(${p.left-r.left+20}px,${p.top-r.top+10}px) scale(.6)`;f.style.opacity=.2});setTimeout(()=>f.remove(),600);sfx('pop');
  if(Object.values(SC.need).every(v=>v<=0)){SC.stir=0;SC.t0=Date.now();$('#pot').classList.add('hot')}kNeed()}
