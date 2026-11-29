@@ -17,7 +17,7 @@ async function saveFile(){const t=await pack(),n=`farm-olsson-dag-${day()+1}.sav
 function loadFile(){const i=document.createElement('input');i.type='file';i.accept='.sav,.txt,.json,application/octet-stream,text/plain';
  i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{askLoad(await unpack(r.result),'Filen '+f.name)}catch(e){tell('Filen gick inte att läsa. Välj en fil som heter något i stil med farm-olsson-dag-12.sav.')}};r.readAsText(f);i.remove()};i.hidden=true;document.body.append(i);i.click()}
 async function shareLink(){const url=(onGH&&location.protocol!='file:'?location.origin+location.pathname:GH)+'#gard='+await pack();S.bk=day();save();
- let done=false;try{if(navigator.share){await navigator.share({title:'Min gård i Farm-Olsson',url});done=true}}catch(e){}
+ let done=false;try{if(navigator.share){await navigator.share({title:farmName()+' i Farm-Olsson',url});done=true}}catch(e){}
  if(!done){try{await navigator.clipboard.writeText(url);tell('🔗 Länken är kopierad. Skicka den till dig själv och öppna den på den andra telefonen.')}catch(e){tell('🔗 Kopiera länken i rutan och skicka den till dig själv.')}}
  const c=$('#code');if(c){c.value=url;c.select()}}
 saveCard=function(){return `<div class="card"><h2>💾 Spara och flytta gården</h2><small>Spelet sparas automatiskt på den här telefonen. Gör en säkerhetskopia eller flytta gården till en annan enhet här.${S.bk!=null?` Senaste kopian: dag ${S.bk+1}.`:''}</small>

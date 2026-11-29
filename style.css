@@ -90,3 +90,5 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;font-size:13px}
 #tutbar .tut{pointer-events:auto;margin:0 auto;padding:10px 12px;box-shadow:0 6px 18px #0004}
 #tutbar .tut p{margin:4px 0 8px;font-size:14px}#tutbar .tut b{font-size:15px}#tutbar .btn{padding:6px 10px;font-size:12px}
 .has-tut main{padding-bottom:190px}.has-tut #toast{bottom:calc(220px + env(safe-area-inset-bottom,0px))}
+#fname{width:100%;box-sizing:border-box;font:700 18px var(--disp);padding:10px 12px;border-radius:10px;border:2px solid var(--gold);background:#fff;color:var(--ink)}
+.card h2 .sm{padding:4px 8px;font-size:12px;vertical-align:middle;margin-left:4px}

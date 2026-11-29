@@ -100,7 +100,7 @@ function tickHook(){const r=S.wx=='regn'?-.5:S.wx=='torka'&&!S.b.irr?.5:0;if(r)S
 
 // Utseende: dag/natt, årstid och väder i rubriken
 const SKY=[[.1,'#f6b37a','#fde2c4'],[.65,'#9fd8f0','#cdeefa'],[.75,'#e8875f','#f7c59f'],[1,'#1f2a4d','#3b4a7a']];
-const _render=render;render=()=>{if(tab=='budget'&&document.activeElement&&document.activeElement.id=='code')return;_render();
+const _render=render;render=()=>{{const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName)&&$('#view').contains(ae))return}_render();
  const p=S.t%DAY/DAY,k=SKY.find(x=>p<x[0]),r=document.documentElement.style;r.setProperty('--sky',k[1]);r.setProperty('--sky2',k[2]);
  $('#day').innerHTML=`${SEAS[season()][0]}<span class="sn"> ${SEAS[season()][1]}</span> ${WX[S.wx][0]} Dag ${day()+1}`;$('#snd').textContent=S.snd?'🔊':'🔇'};
 

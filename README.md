@@ -14,6 +14,7 @@ Ett bondespel för mobilen. Börja på ett torp och arbeta dig upp till slott: o
 - `js/cellar.js` – jordkällaren
 - `js/more.js` – kök, fruktträdgård, bin, fiske, turism, evenemang, energi, avel, jakt, försäkring, rykte, tidningen, kontrakt, tävlingar och förklaringar
 - `js/save.js` – spara till fil, dela som länk och påminnelse om säkerhetskopia
+- `js/name.js` – byt namn på gården
 - `js/help.js` – guiden över menyer och delar (❓)
 - `js/version.js`, `js/check.js`, `version.json` – versionskontroll
 - `js/boot.js` – startar spelet och pausar när skärmen släcks
