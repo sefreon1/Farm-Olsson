@@ -4,14 +4,14 @@ const BR={hen:[[0,1],1,2,'ruvar','kycklingarna kläcks'],duck:[[0,1],1,2,'ruvar'
 const seasonNames=s=>s.length==4?'hela året':s.map(i=>SEAS[i][1].toLowerCase()).join(' och '),vet=k=>Math.round(A[k][2]*.15/10)*10;
 const isYoung=a=>a.young!=null&&a.young>day(),canMom=a=>!a.m&&!isYoung(a)&&a.preg==null&&!(a.rest>day())&&hm(a)==1,canDad=a=>a.m&&!isYoung(a)&&hm(a)==1;
 breed=function(b){const ks=Object.keys(A).filter(k=>A[k][8]==b&&S.an.some(a=>a.k==k&&!a.m)&&S.an.some(a=>a.k==k&&a.m));if(!ks.length)return tell(breedWhy(b));
- if(S.br[b]===day())return tell('Djuren i '+B[b][1].toLowerCase()+'en har redan parat sig idag. Försök igen i morgon.');
- const why=[];for(const k of ks){const r=BR[k],moms=S.an.filter(a=>a.k==k&&!a.m),dads=S.an.filter(a=>a.k==k&&a.m);
+ const why=[];let done=0;for(const k of ks){const r=BR[k],moms=S.an.filter(a=>a.k==k&&!a.m),dads=S.an.filter(a=>a.k==k&&a.m);
+  if(S.br[b+k]===day()){why.push(`${PL[k][1][0].toUpperCase()+PL[k][1].slice(1)} har redan parat sig idag. Försök igen i morgon.`);continue}
   if(!r[0].includes(season())){why.push(`${PL[k][1][0].toUpperCase()+PL[k][1].slice(1)} parar sig bara på ${seasonNames(r[0])}.`);continue}
   if(!dads.some(canDad)){why.push(dads.some(isYoung)?`${def(MALE[k][1])} är för ung än.`:`${def(MALE[k][1])} är hungrig. Mata djuren först.`);continue}
   const mom=moms.find(canMom);if(!mom){const a=moms[0];why.push(moms.every(a=>a.preg!=null)?`Alla ${PL[k][0]} ${r[3]=='ruvar'?'ruvar':'är dräktiga'} redan.`:moms.some(a=>a.rest>day())?`${PL[k][1][0].toUpperCase()+PL[k][1].slice(1)} vilar efter förra kullen. De kan para sig igen dag ${Math.min(...moms.filter(a=>a.rest>day()).map(a=>a.rest))+1}.`:moms.some(isYoung)?`Honorna är för unga än.`:`Honorna är hungriga. Mata djuren först.`);continue}
-  const c=vet(k);if(S.m<c)return tell(`Veterinären tar ${kr(c)} för att undersöka ${mom.n}. Du har ${kr(S.m)}.`);
-  cash(-c,'Veterinär, avel');S.br[b]=day();stat('breed');mom.preg=day()+r[1];note(`💕 ${esc(mom.n)} ${r[3]}. ${r[4][0].toUpperCase()+r[4].slice(1)} dag ${mom.preg+1}.`);sfx('pop');return render()}
- tell(why.join(' '))};
+  const c=vet(k);if(S.m<c){why.push(`Veterinären tar ${kr(c)} för att undersöka ${mom.n}. Du har ${kr(S.m)}.`);continue}
+  cash(-c,'Veterinär, avel');S.br[b+k]=day();done++;stat('breed');mom.preg=day()+r[1];note(`💕 ${esc(mom.n)} ${r[3]}. ${r[4][0].toUpperCase()+r[4].slice(1)} dag ${mom.preg+1}.`);sfx('pop')}
+ if(done)return render();tell(why.join(' '))};
 function births(){S.an.slice().forEach(mom=>{if(mom.preg==null||mom.preg>day())return;const k=mom.k,r=BR[k],b=A[k][8],boy=Math.random()<.3;delete mom.preg;mom.rest=day()+r[1]*2;
  if(cnt(b)<cap()){S.an.push({k,t:S.t,f:S.t,n:boy?mnm():nm(),m:boy?1:0,young:day()+r[2]});note(`🐣 ${r[4][0].toUpperCase()+r[4].slice(1)} hos ${esc(mom.n)}! En liten ${boy?'hane':'hona'} som är vuxen dag ${day()+r[2]+1}.`)}
  else{const v=Math.round(A[k][2]*(k=='horse'?.8:.4));cash(v,'Sålde djurunge');note(`🐣 ${esc(mom.n)} fick en unge, men ${B[b][1].toLowerCase()}en var full. Ungen såldes för ${kr(v)}.`)}})}

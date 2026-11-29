@@ -32,8 +32,8 @@ HELP[1][1].forEach(r=>{if(r[1]=='Personal')r[2]='Anställ drängar, djurskötare
 // Djuruppfödare: parar djuren när det går, en gång per stall och dag, och bara när det finns plats för ungen
 W.breeder=['🐣','Djuruppfödare',1500,110,'Parar djuren under rätt säsong när det finns plats för ungarna',6,null];
 const _swB=staffWork;staffWork=()=>{_swB();if(S.e<2||!crewN('breeder'))return;
- ['coop','hutch','sty','stable','fold','paddock'].forEach(b=>{if(!S.b[b]||S.br[b]===day()||cnt(b)+S.an.filter(a=>A[a.k][8]==b&&a.preg!=null).length>=cap())return;
-  const ok=Object.keys(A).some(k=>A[k][8]==b&&BR[k][0].includes(season())&&S.an.some(a=>a.k==k&&canDad(a))&&S.an.some(a=>a.k==k&&canMom(a))&&S.m>=vet(k));if(ok)breed(b)})};
+ ['coop','hutch','sty','stable','fold','paddock'].forEach(b=>{if(!S.b[b]||cnt(b)+S.an.filter(a=>A[a.k][8]==b&&a.preg!=null).length>=cap())return;
+  const ok=Object.keys(A).some(k=>A[k][8]==b&&S.br[b+k]!==day()&&BR[k][0].includes(season())&&S.an.some(a=>a.k==k&&canDad(a))&&S.an.some(a=>a.k==k&&canMom(a))&&S.m>=vet(k));if(ok)breed(b)})};
 // B&B-värd: tar emot gästerna och tar betalt när de checkar ut
 W.host=['🛎️','B&B-värd',1000,90,'Tar betalt av B&B-gästerna när de checkar ut (kräver B&B)',5,null];
 const _hireH=hire;hire=k=>{if(k=='host'&&!S.h.u.bnb)return tell('En B&B-värd behövs först när huset är ett B&B. Gör om huset till B&B under Hem.');_hireH(k)};
