@@ -171,3 +171,4 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;font-size:13px}
 .feet{position:absolute;left:50%;bottom:30%;transform:translateX(-50%);font-size:64px}.feet.stomp{animation:stomp .2s}@keyframes stomp{50%{transform:translate(-50%,18px)}}
 .jrow{border-top:0;padding:4px 0 8px}.jrow small{color:var(--ink)}
 #view{overflow-anchor:none;overscroll-behavior:contain}
+.ing.wide{width:110px}
