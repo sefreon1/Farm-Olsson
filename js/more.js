@@ -124,12 +124,12 @@ wedCard=function(){if(S.e<2)return '<div class="card"><h2>🎉 Evenemang</h2><sm
  return h+'</div>'};
 
 // ---------- Avel ----------
-const breedable=b=>{const c={};S.an.forEach(a=>{if(A[a.k][8]==b)c[a.k]=(c[a.k]||0)+1});return Object.keys(c).filter(k=>c[k]>=2)};
-function breed(b){const s=breedable(b);if(!s.length)return tell('Det behövs minst två djur av samma sort för att få ungar.');if(S.br[b]===day())return tell('Djuren har redan fått ungar idag. Försök igen i morgon.');
- const k=pick(s),mom=pick(S.an.filter(a=>a.k==k));S.br[b]=day();stat('breed');
- if(cnt(b)<cap()){S.an.push({k,t:S.t,f:S.t,n:nm()});note(`🐣 ${mom.n} fick en unge! Den bor nu i ${B[b][1].toLowerCase()}en.`)}
+const breedable=b=>Object.keys(A).filter(k=>A[k][8]==b&&S.an.some(a=>a.k==k&&!a.m)&&S.an.some(a=>a.k==k&&a.m));
+function breed(b){const s=breedable(b);if(!s.length)return tell(breedWhy(b));if(S.br[b]===day())return tell('Djuren har redan fått ungar idag. Försök igen i morgon.');
+ const k=pick(s),mom=pick(S.an.filter(a=>a.k==k&&!a.m)),boy=Math.random()<.3;S.br[b]=day();stat('breed');
+ if(cnt(b)<cap()){S.an.push({k,t:S.t,f:S.t,n:boy?mnm():nm(),m:boy?1:0});note(`🐣 ${mom.n} fick en unge (${boy?'hane':'hona'})! Den bor nu i ${B[b][1].toLowerCase()}en.`)}
  else{const v=Math.round(A[k][2]*(k=='horse'?1:.6));cash(v,'Sålde '+(k=='horse'?'föl':'djurunge'));note(`🐣 ${mom.n} fick en unge. Det fanns ingen plats, så den såldes för ${kr(v)}.`)}render()}
-const _fb=feedBtn;feedBtn=b=>_fb(b)+(breedable(b).length?`<button class="btn alt" onclick="breed('${b}')">🐣 Avla</button>`:'');
+const _fb=feedBtn;feedBtn=b=>_fb(b)+(S.an.some(a=>A[a.k][8]==b)?`<button class="btn alt" onclick="breed('${b}')">🐣 Avla</button>`:'');
 
 // ---------- Rubrik för gården ----------
 const _farmM=V.farm;V.farm=()=>{let h=_farmM();
