@@ -29,3 +29,8 @@ function staffWork(){if(S.e<2)return;
 let swAcc=0;const _thS=tickHook;tickHook=()=>{_thS();if(++swAcc>=2){swAcc=0;staffWork()}
  if(S.b.cafe&&crewN('cafe')&&S.e>=2&&S.t%20==0){const v=Math.round(25*(1+S.rep/100)*.5*crewN('cafe')*(season()==1?1.5:season()==3?.6:1));S.m+=v;S.inc+=v;S.cafe=(S.cafe||0)+v}};
 HELP[1][1].forEach(r=>{if(r[1]=='Personal')r[2]='Anställ drängar, djurskötare, skogshuggare, bryggmästare, kock, sågare, båtbyggare, biträden i café och butik, biodlare, fiskare, trädgårdsmästare och vinodlare. Bara på herrgård och slott.'});
+// Djuruppfödare: parar djuren när det går, en gång per stall och dag, och bara när det finns plats för ungen
+W.breeder=['🐣','Djuruppfödare',1500,110,'Parar djuren under rätt säsong när det finns plats för ungarna',6,null];
+const _swB=staffWork;staffWork=()=>{_swB();if(S.e<2||!crewN('breeder'))return;
+ ['coop','hutch','sty','stable','fold','paddock'].forEach(b=>{if(!S.b[b]||S.br[b]===day()||cnt(b)+S.an.filter(a=>A[a.k][8]==b&&a.preg!=null).length>=cap())return;
+  const ok=Object.keys(A).some(k=>A[k][8]==b&&BR[k][0].includes(season())&&S.an.some(a=>a.k==k&&canDad(a))&&S.an.some(a=>a.k==k&&canMom(a))&&S.m>=vet(k));if(ok)breed(b)})};
