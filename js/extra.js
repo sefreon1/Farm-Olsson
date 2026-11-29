@@ -11,7 +11,7 @@ lvC=c=>Math.min(5,1+Math.floor(c.xp/5)),syncWk=()=>{for(const k in W)S.wk[k]=S.c
 wages=()=>S.crew.reduce((s,c)=>s+c.sal,0),cap2=k=>S.crew.filter(c=>c.k==k).reduce((s,c)=>s+{hand:1,herd:2,lumber:1}[k]+lvC(c),0),
 stat=k=>{S.st[k]=(S.st[k]||0)+1},loanMax=()=>[20000,80000,300000,1000000][S.e],
 winC=()=>S.t%DAY/DAY>=.7?'#ffd76a':'#bfe3f5',
-mkeys=()=>[...Object.keys(C).map(k=>'c:'+k),...Object.keys(G).map(k=>'g:'+k),...Object.keys(O).map(k=>'o:'+k)],
+mkeys=()=>[...Object.keys(C).map(k=>'c:'+k),...Object.keys(G).map(k=>'g:'+k),...Object.keys(O).map(k=>'o:'+k),...Object.keys(K).map(k=>'k:'+k),...Object.keys(A).filter(k=>k!='horse').map(k=>'a:'+k)],
 mul=k=>(S.mk[k]||1)*(k=='o:jul'&&season()==3?2:1),pct=k=>{const v=Math.round((mul(k)-1)*100);return (v>=0?'+':'')+v+' %'};
 B.irr=['💧','Bevattning',4000,4,'Skyddar fälten mot torka'];
 
@@ -35,7 +35,7 @@ const _drive=drive;drive=f=>{if(S.b.tractor&&!busy)sfx('tractor');_drive(f)};
 
 // Marknad
 function newMarket(){mkeys().forEach(k=>{const v=S.mk[k]||1;S.mk0[k]=v;S.mk[k]=Math.min(1.6,Math.max(.6,v+(Math.random()-.5)*.35+(1-v)*.3))})}
-function market(){const L=lvl(),ks=mkeys().filter(k=>{const [t,x]=k.split(':');return t=='c'?L>=C[x][5]:t=='g'?S.b.gh:S.b.brew}),best=ks.slice().sort((a,b)=>mul(b)-mul(a))[0];
+function market(){const L=lvl(),ks=mkeys().filter(k=>{const [t,x]=k.split(':');return t=='c'?L>=C[x][5]:t=='g'?S.b.gh:t=='o'?S.b.brew:t=='a'?S.an.some(a=>a.k==x):has(x)}),best=ks.slice().sort((a,b)=>mul(b)-mul(a))[0];
  return `<div class="card"><h2>📈 Marknaden idag</h2>${best&&mul(best)>1.1?`<small>Hetast: ${item(best)[0]} ${item(best)[1]} ${pct(best)}!</small>`:'<small>Priserna ändras varje morgon.</small>'}<div class="mkt">${ks.map(k=>{const d=(S.mk[k]||1)-(S.mk0[k]||1);return `<span>${item(k)[0]} ${kr(item(k)[2])} <b class="${d>=0?'p':'n'}">${d>=0?'▲':'▼'}</b></span>`}).join('')}</div></div>`}
 
 // Väder
@@ -46,9 +46,9 @@ function newWeather(){const s=season();S.wx=s==3?pick(['sno','sno','sol']):pick(
 // Uppdrag
 function avail(){const L=lvl();return [...Object.keys(C).filter(k=>L>=C[k][5]&&!(S.b.brew&&GR[k])).map(k=>'c:'+k),...(S.b.gh?Object.keys(G).filter(k=>L>=G[k][5]).map(k=>'g:'+k):[]),...(S.b.brew?Object.keys(O).filter(k=>L>=O[k][5]).map(k=>'o:'+k):[])]}
 function newOrder(){const a=avail();if(!a.length)return;const its={},n=a.length>1&&Math.random()<.5?2:1;for(let i=0;i<n;i++){const k=pick(a);its[k]=(its[k]||0)+3+Math.floor(Math.random()*(k[0]=='o'?3:8))}
- let v=0;for(const k in its)v+=item(k)[2]*its[k];S.ord.push({w:pick(WHO),its,got:{},due:day()+2+Math.floor(Math.random()*2),pay:Math.round(v*2)})}
+ let v=0;for(const k in its)v+=item(k)[2]*its[k];S.ord.push({w:pick(WHO),its,got:{},due:day()+2+Math.floor(Math.random()*2),pay:Math.round(v*2*(.75+(S.rep??50)/200))})}
 function toOrder(k){for(const o of S.ord)if((o.got[k]||0)<(o.its[k]||0)){o.got[k]=(o.got[k]||0)+1;
- if(Object.keys(o.its).every(x=>(o.got[x]||0)>=o.its[x])){S.ord=S.ord.filter(x=>x!==o);cash(o.pay,'Uppdrag: '+o.w.split(' ').slice(1).join(' '));S.xp+=50;stat('ord');note(`📜 ${o.w} tackar för leveransen! +${kr(o.pay)}`);sfx('fanfare')}return true}return false}
+ if(Object.keys(o.its).every(x=>(o.got[x]||0)>=o.its[x])){S.ord=S.ord.filter(x=>x!==o);cash(o.pay,'Uppdrag: '+o.w.split(' ').slice(1).join(' '));S.xp+=50;stat('ord');repUp(5);note(`📜 ${o.w} tackar för leveransen! +${kr(o.pay)}`);sfx('fanfare')}return true}return false}
 
 // Bedrifter
 const ACH=[['🌱','Första skörden',()=>S.st.harv>=1,100],['🧺','100 skördar',()=>S.st.harv>=100,2000],['🏡','Gårdsägare',()=>S.e>=1,1000],['🏛️','Herrgårdsherre',()=>S.e>=2,5000],['🏰','Slottsherre',()=>S.e>=3,20000],['🛶','Första båten',()=>S.st.boat>=1,1500],['⛵','Varvsmästare',()=>S.st.boat>=10,10000],['💒','Bröllopsfixare',()=>S.st.wed>=3,8000],['🍺','Bryggmästare',()=>S.st.beer>=10,3000],['🌲','Skogsvän',()=>S.st.tree>=50,3000],['🛍️','Nöjda kunder',()=>S.st.cust>=100,4000],['📜','Pålitlig leverantör',()=>S.st.ord>=10,6000],['🐄','Djurvän',()=>S.an.length>=10,3000],['👥','Arbetsgivare',()=>S.crew.length>=5,3000],['💰','Miljonär',()=>S.m>=1e6,50000]];
@@ -95,11 +95,11 @@ function dayHook(){sfx('rooster');newMarket();const s=season();
  if(S.e>=2){S.crew.forEach(c=>c.xp++);if(S.crew.length&&!S.ask&&Math.random()<.25){const i=Math.floor(Math.random()*S.crew.length);S.ask={i,a:Math.max(10,Math.round(S.crew[i].sal*.2/5)*5)};note(`💬 ${S.crew[i].n} vill prata lön. Gå till Personal.`)}}}
 function tickHook(){const r=S.wx=='regn'?-.5:S.wx=='torka'&&!S.b.irr?.5:0;if(r)S.f.forEach(F=>F.p.forEach(p=>{if(p&&!ripe(p))p.t+=r}));
  if(S.e>=2&&cap2('herd'))['coop','hutch','sty','stable','fold','paddock'].forEach(b=>{if(S.an.some(a=>A[a.k][8]==b&&S.t-(a.f??a.t)>DAY*.8))feed(b,1)});
- if(S.t%30==0&&S.ord.length<3)newOrder();checkAch()}
+ if(S.t%30==0&&S.ord.length<maxOrd())newOrder();checkAch()}
 
 // Utseende: dag/natt, årstid och väder i rubriken
 const SKY=[[.1,'#f6b37a','#fde2c4'],[.65,'#9fd8f0','#cdeefa'],[.75,'#e8875f','#f7c59f'],[1,'#1f2a4d','#3b4a7a']];
-const _render=render;render=()=>{if(document.activeElement&&document.activeElement.id=='code')return;_render();
+const _render=render;render=()=>{if(tab=='budget'&&document.activeElement&&document.activeElement.id=='code')return;_render();
  const p=S.t%DAY/DAY,k=SKY.find(x=>p<x[0]),r=document.documentElement.style;r.setProperty('--sky',k[1]);r.setProperty('--sky2',k[2]);
- $('#day').textContent=`${SEAS[season()][0]} ${SEAS[season()][1]} ${WX[S.wx][0]} Dag ${day()+1}`;$('#snd').textContent=S.snd?'🔊':'🔇'};
-if(!Object.keys(S.mk).length)newMarket();if(!S.ord.length)newOrder();
+ $('#day').innerHTML=`${SEAS[season()][0]}<span class="sn"> ${SEAS[season()][1]}</span> ${WX[S.wx][0]} Dag ${day()+1}`;$('#snd').textContent=S.snd?'🔊':'🔇'};
+

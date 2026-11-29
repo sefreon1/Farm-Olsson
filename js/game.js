@@ -40,7 +40,7 @@ function brewery(){const j=S.bj,L=lvl(),n=S.grain||0;let g=`<div class="sec bryg
 function wed(el){const w=S.wed,d=WD[S.e];if(!d)return;if(!w){if(S.m<d[0])return;cash(-d[0],'Bröllopsförberedelser');S.wed={t:S.t}}else{if(S.t-w.t<d[2])return;cash(d[1],'Bröllop');stat('wed');S.xp+=80;S.wed=null;float('+'+d[1],el)}render()}
 function wedCard(){const d=WD[S.e],w=S.wed;if(!d)return '<div class="card"><h2>💒 Bröllop</h2><small>Flytta till herrgård eller slott för att arrangera bröllop.</small></div>';
  const q=w?Math.min(1,(S.t-w.t)/d[2]):0;return `<div class="card"><h2>💒 Bröllop på ${['','','herrgården','slottet'][S.e]}</h2><div class="row"><span class="ic">${w?'👰':'💐'}</span><div>${w?(q<1?'Bröllopsfesten pågår':'Brudparet tackar för en fin dag'):'Arrangera ett bröllop'}<small>Kostar ${kr(d[0])} · ger ${kr(d[1])}</small>${w&&q<1?`<b class="bar"><i style="width:${q*100}%"></i></b>`:''}</div>${w?`<button class="btn" ${q<1?'disabled':''} onclick="wed(this)">Ta betalt</button>`:pbtn(d[0],1,'wed(this)')}</div></div>`}
-const item=k=>{const [t,x]=k.split(':'),d=t=='c'?C[x]:t=='g'?G[x]:O[x];return [d[0],d[1],Math.round((t=='o'?d[4]:d[3])*mul(k))]};
+const item=k=>{const [t,x]=k.split(':');if(t=='a'){const d=A[x];return [d[3],AP[x],Math.round(d[4]*mul(k))]}const d=t=='c'?C[x]:t=='g'?G[x]:t=='k'?K[x]:O[x];return [d[0],d[1],Math.round((t=='o'?d[4]:d[3])*mul(k))]};
 function addInv(k){S.inv=S.inv||{};S.inv[k]=(S.inv[k]||0)+1}
 function sale(k,el){const it=item(k);if(toOrder(k)){float('📜'+it[0],el);return}if(S.b.fshop){addInv(k);float('+1 '+it[0],el)}else{cash(it[2],'Sålde '+it[1].toLowerCase());float('+'+it[2],el)}}
 let cAcc=0,lastSale='',paused=1;
@@ -104,7 +104,7 @@ const ripe=p=>p&&S.t-p.t>=C[p.c][4];
 function plant(f,i){const F=S.f[f];if(!F.c){S.pick=f;return}if(!inSeason(F.c)){S.pick=f;return}const c=C[F.c];if(S.m<c[2])return;cash(-c[2],'Utsäde '+c[1]);F.p[i]={c:F.c,t:S.t}}
 function harvest(f,i,el){const k=S.f[f].p[i].c,c=C[k];if(S.b.brew&&GR[k]){S.grain=(S.grain||0)+GR[k];float('+'+GR[k]+' 🌾',el)}else sale('c:'+k,el);S.xp+=c[5]*3;S.f[f].p[i]=null;done(f);stat('harv')}
 function tap(f,i,el){const p=S.f[f].p[i];if(!p)plant(f,i);else if(ripe(p)){harvest(f,i,el);plant(f,i)}render()}
-function collect(j,el){const a=S.an[j],d=A[a.k];if(S.t-a.t<d[5]*hm(a))return;cash(d[4],'Sålde '+d[3]);S.xp+=d[7]*2;a.t=S.t;float('+'+d[4],el);render()}
+function collect(j,el){const a=S.an[j],d=A[a.k];if(S.t-a.t<d[5]*hm(a))return;if(a.k=='horse'||!(toOrder('a:'+a.k)||toCellar('a:'+a.k)))cash(d[4],'Sålde '+d[3]);else{float('+1 '+d[3],el);el=null}S.xp+=d[7]*2;a.t=S.t;float('+'+d[4],el);render()}
 function drive(f){if(!S.b.tractor||busy)return;const r=$('#f'+f).getBoundingClientRect(),t=document.createElement('div');busy=1;t.className='trac';t.textContent='🚜';t.style.left=r.left-40+'px';t.style.top=r.top+r.height/2-30+'px';document.body.append(t);
  t.animate([{transform:'scaleX(-1) translateX(0)'},{transform:`scaleX(-1) translateX(${-(r.width+40)}px)`}],{duration:1400,easing:'ease-in-out'}).onfinish=()=>{t.remove();busy=0;
  const F=S.f[f],c=C[F.c||'wheat'];let v=0,s=0,x=0;F.p.forEach((p,i)=>{if(ripe(p)){stat('harv');if(S.b.brew&&GR[p.c])S.grain=(S.grain||0)+GR[p.c];else if(toOrder('c:'+p.c)||toCellar('c:'+p.c));else if(S.b.fshop)addInv('c:'+p.c);else v+=item('c:'+p.c)[2];x+=C[p.c][5]*3;F.p[i]=null;done(f)}});
@@ -157,7 +157,7 @@ budget(){let sal=0,feed=0;sal=wages();S.an.forEach(a=>feed+=A[a.k][6]);
  let h=`<div class="card"><h2>Idag</h2><table><tr><td>Intäkter</td><td class="p">${kr(S.inc)}</td></tr><tr><td>Utgifter</td><td class="n">${kr(S.exp)}</td></tr><tr><td>Väntande löner</td><td class="n">${kr(sal)}</td></tr><tr><td><b>Netto</b></td><td><b>${kr(S.inc-S.exp)}</b></td></tr></table></div>`;
  h+='<div class="card"><h2>Senaste dagarna</h2><table>'+(S.hist.map(d=>`<tr><td>Dag ${d[0]}</td><td><span class="p">+${kr(d[1])}</span> / <span class="n">−${kr(d[2])}</span> = <b>${kr(d[1]-d[2])}</b></td></tr>`).join('')||'<tr><td>Ingen avslutad dag än</td><td></td></tr>')+'</table></div>';
  h+='<div class="card"><h2>Kassabok</h2><table>'+S.led.slice(0,20).map(l=>`<tr><td>Dag ${l[0]} · ${l[1]}</td><td class="${l[2]>0?'p':'n'}">${l[2]>0?'+':''}${kr(l[2])}</td></tr>`).join('')+'</table></div>';
- return h+`<div class="card"><button class="btn" style="background:#e9d39b" onclick="if(this.dataset.ok){S=fresh();save();render()}else{this.dataset.ok=1;this.textContent='Tryck igen för att börja om'}">Börja om</button></div>`}};
+ return h+`<div class="card"><button class="btn" style="background:#e9d39b" onclick="if(this.dataset.ok){S=fresh();save();location.reload()}else{this.dataset.ok=1;this.textContent='Tryck igen för att börja om'}">Börja om</button></div>`}};
 const TABS=[['farm','🌻','Gård'],['home','🏡','Hem'],['shop','🛒','Butik'],['staff','🧑‍🌾','Personal'],['budget','📒','Budget']];
 function render(){fillW();const L=lvl();$('#money').textContent='💰 '+kr(S.m);$('#lvl').textContent='⭐ '+L;
  $('#day').textContent=(S.t%DAY<DAY*.75?'☀️':'🌙')+' Dag '+(Math.floor(S.t/DAY)+1);
