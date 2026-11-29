@@ -158,3 +158,4 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;font-size:13px}
 .horse{position:absolute;left:0;top:50%;font-size:40px;transform:translateY(-45%) scaleX(-1);transition:left .05s linear}
 .goal{position:absolute;right:6%;top:0;bottom:0;width:6px;background:repeating-linear-gradient(#000 0 8px,#fff 8px 16px)}
 .count{position:absolute;inset:0;display:grid;place-items:center;font:700 80px var(--disp);color:#fff;text-shadow:0 4px 8px #000}
+.pen.young{font-size:20px}.how ul{margin:4px 0 0;padding-left:18px}.how li{margin:2px 0}
