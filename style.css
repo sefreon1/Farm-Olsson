@@ -159,3 +159,8 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;font-size:13px}
 .goal{position:absolute;right:6%;top:0;bottom:0;width:6px;background:repeating-linear-gradient(#000 0 8px,#fff 8px 16px)}
 .count{position:absolute;inset:0;display:grid;place-items:center;font:700 80px var(--disp);color:#fff;text-shadow:0 4px 8px #000}
 .pen.young{font-size:20px}.how ul{margin:4px 0 0;padding-left:18px}.how li{margin:2px 0}
+/* Juicepressen */
+.sc-juice .sc-stage{background:linear-gradient(#e8f7f2,#bfe6dc 68%,#8e5a2c 68%,#6e4426)}
+.jug{position:absolute;left:28%;bottom:8%;width:120px;height:150px;transform:translateX(-50%);border:5px solid #fff;border-top:0;border-radius:0 0 26px 26px;background:#ffffff55;overflow:hidden}
+.jfill{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#ffb347,#ff8c1a);transition:height .2s}.jin{position:absolute;inset:6px;font-size:20px;display:flex;flex-wrap:wrap;align-content:flex-end;gap:2px}
+.press{position:absolute;right:16%;bottom:10%;font-size:90px;border:0;background:none;cursor:pointer}.press.squash{animation:squash .25s}@keyframes squash{50%{transform:scaleY(.8)}}

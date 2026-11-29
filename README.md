@@ -23,6 +23,7 @@ Ett bondespel för mobilen. Börja på ett torp och arbeta dig upp till slott: o
 - `js/scenes2.js` – fler fönster: sågverket, bikuporna, mjölkning och travloppet
 - `js/males.js` – hanar för avel
 - `js/breeding.js` – regler för avel: säsong, dräktighet, vila och ungar
+- `js/juice.js` – juicepressen i växthuset
 - `js/stable.js` – rader som scrollar i sidled står still när spelet ritas om
 - `js/boot.js` – startar spelet och pausar när skärmen släcks
 
