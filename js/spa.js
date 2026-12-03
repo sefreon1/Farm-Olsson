@@ -22,8 +22,8 @@ let spaRules=false;
 function spaCalc(){const c=S.spa,fac=c.filter(k=>k&&SPA[k][3]>0).length,showers=c.filter(k=>k=='shower').length,need=Math.ceil(fac/4);let total=0;const per=[];
  c.forEach((k,i)=>{if(!k||!SPA[k][3]||probs(i,c).length)return per[i]=0;let m=1;const n=nb(i).map(j=>c[j]);
   m+=.1*n.filter(x=>x=='plant').length;if((k=='sauna'&&n.includes('cold'))||(k=='cold'&&n.includes('sauna')))m+=.25;if(k=='pool'&&n.includes('lounge'))m+=.2;
-  if((k=='massage'&&n.includes('therapy'))||(k=='therapy'&&n.includes('massage')))m+=.15;if(k=='bar'&&n.includes('pool'))m+=.2;per[i]=SPA[k][3]*m;total+=per[i]});
- const showerOk=showers>=need,inc=Math.round(total*(showerOk?1:.7)*repMul()),upkeep=c.reduce((a,k)=>a+(k?Math.round(SPA[k][2]*.01):0),0);
+  if((k=='massage'&&n.includes('therapy'))||(k=='therapy'&&n.includes('massage')))m+=.15;if(k=='bar'&&n.includes('pool'))m+=.2;per[i]=SPA[k][3]*m*spaCat(k);total+=per[i]});
+ const showerOk=showers>=need,inc=Math.round(total*(showerOk?1:.7)*spaHostR()*repMul()),upkeep=c.reduce((a,k)=>a+(k?Math.round(SPA[k][2]*.01):0),0);
  return {fac,showers,need,showerOk,inc,upkeep,per}}
 let spaTool='pool';
 function spaDraw(){const c=spaCalc(),bad=S.spa.filter((k,i)=>k&&probs(i,S.spa).length).length;st().innerHTML=`<div class="spagrid">${S.spa.map((k,i)=>`<button class="spac ${k?'has':''} ${probs(i,S.spa).length?'bad':''}" onclick="spaCell(${i})">${k?SPA[k][0]:''}${k&&c.per[i]>SPA[k][3]?'<i>✨</i>':''}</button>`).join('')}</div>`;
@@ -41,3 +41,16 @@ const _homeSpa=V.home;V.home=()=>{const h=_homeSpa(),i=h.indexOf('<div class="ca
 const _dhSpa=dayHook;dayHook=()=>{_dhSpa();if(!spaOk())return;const c=spaCalc();if(c.inc)cash(c.inc,'Spaet');if(c.upkeep)cash(-c.upkeep,'Underhåll av spaet')};
 ACH.push(['🧖','Spadesigner',()=>S.spa.filter(Boolean).length>=12,20000]);
 HELP[2][1].push(['🧖','Spaet','På slottet kan B&B:t få ett spa. Placera pool, bubbelbad, bastu, kallbad, massage, terapi, bar, vilstolar, duschar och växter på kartan. Varje del kostar pengar och ger intäkter varje dag, och rätt grannar ger bonus.']);
+// Personal till spaet: spavärdar, massörer och badvakter
+Object.assign(W,{spahost:['🧑‍💼','Spavärd',1200,110,'Tar emot spagästerna och städar. 1 per 6 delar i spaet',5,null],
+ masseur:['💆','Massör',1500,130,'Behövs till massage och terapi. 1 per 2 behandlingsrum',5,null],lifeguard:['🛟','Badvakt',1000,100,'Behövs till pool och bubbelbad. 1 per 2 bad',5,null]});
+const spaParts=()=>S.spa.filter(Boolean).length,spaN=ks=>S.spa.filter(k=>ks.includes(k)).length;
+function spaNeed(){if(!spaParts())return [];const r=[['🧑‍💼','Spavärdar till spaet','spahost',Math.ceil(spaParts()/6),'Spaet ger mindre']];
+ const t=spaN(['massage','therapy']);if(t)r.push(['💆','Massörer till massage och terapi','masseur',Math.ceil(t/2),'Behandlingarna ger mindre']);
+ const w=spaN(['pool','jacuzzi']);if(w)r.push(['🛟','Badvakter till pool och bubbelbad','lifeguard',Math.ceil(w/2),'Baden ger mindre']);return r}
+const ratio=(role,need)=>need?Math.min(1,crewN(role)/need):1;
+function spaCat(k){if(['massage','therapy'].includes(k))return ratio('masseur',Math.ceil(spaN(['massage','therapy'])/2));if(['pool','jacuzzi'].includes(k))return ratio('lifeguard',Math.ceil(spaN(['pool','jacuzzi'])/2));return 1}
+function spaHostR(){return spaParts()?Math.max(.2,ratio('spahost',Math.ceil(spaParts()/6))):1}
+const _hireSpa=hire;hire=k=>{if(['spahost','masseur','lifeguard'].includes(k)&&!spaParts())return tell('Den här personalen jobbar i spaet. Bygg ett spa under Hem först.');_hireSpa(k)};
+const _snSpa=staffNeed;staffNeed=()=>[..._snSpa(),...(S.e>=3?spaNeed().map(x=>[x[0],x[1],crewN(x[2]),x[3],x[4]]):[])];
+const _sdSpa=spaDraw;spaDraw=()=>{_sdSpa();const n=spaNeed();if(n.length){const miss=n.filter(x=>crewN(x[2])<x[3]);$('#hud').insertAdjacentHTML('beforeend',`<br>${miss.length?'⚠️':'✅'} Personal: ${n.map(x=>`${x[0]} ${crewN(x[2])}/${x[3]}`).join(' · ')}${miss.length?' · anställ under Personal':''}`)}};
