@@ -177,3 +177,9 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;font-size:13px}
 .replog{list-style:none;padding:0}
 .jobs{background:#3a2a1a0d;margin:4px 0}.jobs .seed small{font-weight:400}.jobst{display:block;margin-bottom:4px;opacity:.8}
 .oitems{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 2px}.oitems .chipb{background:#3a2a1a12;font-size:12px}
+/* Spa */
+.sc-spa .sc-stage{background:linear-gradient(#cfeef0,#a9dde0);display:grid;place-items:center;padding:12px}
+.spagrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:100%;max-width:420px;padding:8px;background:#fff;border-radius:14px;box-shadow:0 6px 18px #0003}
+.spac{aspect-ratio:1;border:0;border-radius:8px;background:repeating-conic-gradient(#e7f5f6 0 25%,#d6eef0 0 50%) 0 0/16px 16px;font-size:clamp(20px,7vw,34px);position:relative;cursor:pointer;padding:0}
+.spac.has{background:#bfe7ea}.spac i{position:absolute;right:2px;top:0;font-size:12px;font-style:normal}
+.sc-spa .sc-hud small{font-weight:400;opacity:.85}
