@@ -4,18 +4,35 @@ const SPA={pool:['🏊','Pool',60000,2500],jacuzzi:['🛁','Bubbelbad',30000,140
  shower:['🚿','Dusch',8000,0],plant:['🌿','Växter',2000,0]};
 const SPW=6,SPH=7;S.spa=S.spa||Array(SPW*SPH).fill(null);
 const spaOk=()=>S.e>=3&&S.h.u.bnb,nb=i=>{const x=i%SPW,y=Math.floor(i/SPW),r=[];if(x>0)r.push(i-1);if(x<SPW-1)r.push(i+1);if(y>0)r.push(i-SPW);if(y<SPH-1)r.push(i+SPW);return r};
+const MAXS={pool:2,jacuzzi:3,sauna:2,cold:2,massage:3,therapy:3,bar:1,lounge:8,plant:6},WET=['pool','jacuzzi'],QUIET=['massage','therapy'];
+function probs(i,c){const k=c[i];if(!k)return [];const n=nb(i).map(j=>c[j]),p=[],nm=x=>SPA[x][1].toLowerCase(),idx=c.slice(0,i+1).filter(x=>x==k).length;
+ if(MAXS[k]&&idx>MAXS[k])p.push(`Högst ${MAXS[k]} ${nm(k)} får plats i spaet.`);
+ if(k=='shower'){const fac=c.filter(x=>x&&SPA[x][3]>0).length;if(idx>Math.ceil(fac/4)+1)p.push('För många duschar. Det behövs 1 dusch per 4 anläggningar.')}
+ if(k=='cold'&&!n.includes('sauna'))p.push('Kallbadet måste ligga bredvid en bastu.');
+ if(k=='pool'&&!n.includes('shower'))p.push('Poolen måste ha en dusch bredvid.');
+ if(k=='lounge'&&!n.some(x=>WET.includes(x)))p.push('Vilstolar ska stå bredvid en pool eller ett bubbelbad.');
+ if(k=='bar'&&!c.some(x=>WET.includes(x)))p.push('Baren behöver en pool eller ett bubbelbad i spaet.');
+ if(QUIET.includes(k)&&n.some(x=>WET.includes(x)||x=='bar'))p.push(`${SPA[k][1]} behöver lugn och får inte ligga bredvid pool, bubbelbad eller bar.`);
+ if((WET.includes(k)||k=='bar')&&n.some(x=>QUIET.includes(x)))p.push(`${SPA[k][1]} får inte ligga bredvid massage eller terapi, det blir för stökigt.`);
+ if(k=='pool'&&n.includes('pool'))p.push('Två pooler får inte ligga bredvid varandra.');
+ if((k=='bar'&&n.includes('sauna'))||(k=='sauna'&&n.includes('bar')))p.push('Bar och bastu får inte ligga bredvid varandra.');
+ return p}
+const SPARULES=['Högst 2 pooler, 3 bubbelbad, 2 bastur, 2 kallbad, 3 massage, 3 terapi, 1 bar, 8 vilstolar och 6 växter','Poolen måste ha en dusch bredvid','Kallbad måste ligga bredvid en bastu','Vilstolar ska stå bredvid pool eller bubbelbad','Baren behöver en pool eller ett bubbelbad','Massage och terapi får inte ligga bredvid pool, bubbelbad eller bar','Två pooler får inte ligga bredvid varandra','Bar och bastu får inte ligga bredvid varandra','1 dusch per 4 anläggningar, och inte fler än en extra'];
+let spaRules=false;
 function spaCalc(){const c=S.spa,fac=c.filter(k=>k&&SPA[k][3]>0).length,showers=c.filter(k=>k=='shower').length,need=Math.ceil(fac/4);let total=0;const per=[];
- c.forEach((k,i)=>{if(!k||!SPA[k][3])return per[i]=0;let m=1;const n=nb(i).map(j=>c[j]);
+ c.forEach((k,i)=>{if(!k||!SPA[k][3]||probs(i,c).length)return per[i]=0;let m=1;const n=nb(i).map(j=>c[j]);
   m+=.1*n.filter(x=>x=='plant').length;if((k=='sauna'&&n.includes('cold'))||(k=='cold'&&n.includes('sauna')))m+=.25;if(k=='pool'&&n.includes('lounge'))m+=.2;
   if((k=='massage'&&n.includes('therapy'))||(k=='therapy'&&n.includes('massage')))m+=.15;if(k=='bar'&&n.includes('pool'))m+=.2;per[i]=SPA[k][3]*m;total+=per[i]});
  const showerOk=showers>=need,inc=Math.round(total*(showerOk?1:.7)*repMul()),upkeep=c.reduce((a,k)=>a+(k?Math.round(SPA[k][2]*.01):0),0);
  return {fac,showers,need,showerOk,inc,upkeep,per}}
 let spaTool='pool';
-function spaDraw(){const c=spaCalc();st().innerHTML=`<div class="spagrid">${S.spa.map((k,i)=>`<button class="spac ${k?'has':''}" onclick="spaCell(${i})">${k?SPA[k][0]:''}${k&&c.per[i]>SPA[k][3]?'<i>✨</i>':''}</button>`).join('')}</div>`;
- hud(`Ger <b>${kr(c.inc)}</b>/dag · underhåll ${kr(c.upkeep)}/dag · netto <b class="${c.inc-c.upkeep>=0?'':'n'}">${kr(c.inc-c.upkeep)}</b>${c.showerOk?'':` · ⚠️ ${c.need-c.showers} duschar saknas (−30 %)`}<br><small>Bastu bredvid kallbad +25 %, pool bredvid vilstolar +20 %, bar bredvid pool +20 %, massage bredvid terapi +15 %, växter +10 % till grannarna. 1 dusch per 4 anläggningar.</small>`);
+function spaDraw(){const c=spaCalc(),bad=S.spa.filter((k,i)=>k&&probs(i,S.spa).length).length;st().innerHTML=`<div class="spagrid">${S.spa.map((k,i)=>`<button class="spac ${k?'has':''} ${probs(i,S.spa).length?'bad':''}" onclick="spaCell(${i})">${k?SPA[k][0]:''}${k&&c.per[i]>SPA[k][3]?'<i>✨</i>':''}</button>`).join('')}</div>`;
+ hud(`Ger <b>${kr(c.inc)}</b>/dag · underhåll ${kr(c.upkeep)}/dag · netto <b class="${c.inc-c.upkeep>=0?'':'n'}">${kr(c.inc-c.upkeep)}</b>${c.showerOk?'':` · ⚠️ ${c.need-c.showers} duschar saknas (−30 %)`}${bad?`<br>❌ ${bad} ${bad==1?'del bryter':'delar bryter'} mot reglerna och ger inget. Tryck på en röd ruta för att se varför.`:''}<br><small>Bonus: bastu bredvid kallbad +25 %, pool bredvid vilstolar +20 %, bar bredvid pool +20 %, massage bredvid terapi +15 %, växter +10 %. <u onclick="spaRules=!spaRules;spaDraw()">${spaRules?'Dölj reglerna':'📖 Visa reglerna'}</u>${spaRules?'<br>'+SPARULES.map(r=>'• '+r).join('<br>'):''}</small>`);
  ctl(Object.keys(SPA).map(k=>`<button class="seed ${spaTool==k?'on':''}" onclick="spaTool='${k}';spaDraw()"><span>${SPA[k][0]}</span>${SPA[k][1]}<br><small>${kr(SPA[k][2])}${SPA[k][3]?' · +'+kr(SPA[k][3]):''}</small></button>`).join('')+`<button class="seed ${spaTool=='rm'?'on':''}" onclick="spaTool='rm';spaDraw()"><span>🗑️</span>Riv<br><small>halva pengarna tillbaka</small></button>`)}
 function spaCell(i){const k=S.spa[i];if(spaTool=='rm'){if(!k)return tell('Rutan är redan tom.');const v=Math.round(SPA[k][2]/2);cash(v,'Rev '+SPA[k][1].toLowerCase()+' i spaet');S.spa[i]=null;sfx('pop');return spaDraw()}
- if(k)return tell(`Här står redan ${SPA[k][1].toLowerCase()}. Välj 🗑️ Riv först om du vill byta.`);const s=SPA[spaTool];if(S.m<s[2])return tell(`${s[1]} kostar ${kr(s[2])}. Du har ${kr(S.m)}.`);
+ if(k){const pr=probs(i,S.spa);return tell(pr.length?`❌ ${SPA[k][1]}: ${pr.join(' ')}`:`${SPA[k][1]} följer reglerna. Välj 🗑️ Riv om du vill byta.`)}
+ const test=S.spa.slice();test[i]=spaTool;const np=probs(i,test),hurt=nb(i).filter(j=>probs(j,test).length>probs(j,S.spa).length).map(j=>probs(j,test).filter(x=>!probs(j,S.spa).includes(x))[0]);
+ if(np.length||hurt.length)return tell(`Det går inte att bygga ${SPA[spaTool][1].toLowerCase()} här. ${[...np,...hurt].join(' ')}`);const s=SPA[spaTool];if(S.m<s[2])return tell(`${s[1]} kostar ${kr(s[2])}. Du har ${kr(S.m)}.`);
  cash(-s[2],'Byggde '+s[1].toLowerCase()+' i spaet');S.spa[i]=spaTool;stat('spa');sfx('coin');pop(s[0],(i%SPW+.5)/SPW*100,(Math.floor(i/SPW)+.5)/SPH*100,'ok');spaDraw()}
 SCN.spa={t:'🧖 Designa spaet',can:()=>S.e<3?'Spaet kan byggas när du bor på slott.':!S.h.u.bnb?'Spaet hör till B&B:t. Gör om huset till B&B först.':'',start(){spaDraw()}};
 function spaCard(){if(S.e<3)return '';if(!S.h.u.bnb)return '<div class="card"><h2>🧖 Spa</h2><small>Gör om huset till B&B så kan du bygga ett spa till gästerna.</small></div>';const c=spaCalc(),n=S.spa.filter(Boolean).length;
