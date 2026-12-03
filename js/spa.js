@@ -51,7 +51,7 @@ function spaNeed(){if(!spaParts())return [];const r=[['🧑‍💼','Spavärdar 
 const ratio=(role,need)=>need?Math.min(1,crewN(role)/need):1;
 function spaCat(k){if(['massage','therapy'].includes(k))return ratio('masseur',Math.ceil(spaN(['massage','therapy'])/2));if(['pool','jacuzzi'].includes(k))return ratio('lifeguard',Math.ceil(spaN(['pool','jacuzzi'])/2));return 1}
 function spaHostR(){return spaParts()?Math.max(.2,ratio('spahost',Math.ceil(spaParts()/6))):1}
-const _hireSpa=hire;hire=k=>{if(['spahost','masseur','lifeguard'].includes(k)&&!spaParts())return tell('Den här personalen jobbar i spaet. Bygg ett spa under Hem först.');_hireSpa(k)};
+const _hireSpa=hire;hire=k=>{if(['spahost','masseur','lifeguard'].includes(k)&&!spaOk())return tell('Den här personalen jobbar i spaet. Spaet finns på slottet när huset är ett B&B.');_hireSpa(k)};
 const _snSpa=staffNeed;staffNeed=()=>[..._snSpa(),...(S.e>=3?spaNeed().map(x=>[x[0],x[1],crewN(x[2]),x[3],x[4]]):[])];
 const _sdSpa=spaDraw;spaDraw=()=>{_sdSpa();const n=spaNeed();if(n.length){const miss=n.filter(x=>crewN(x[2])<x[3]);$('#hud').insertAdjacentHTML('beforeend',`<br>${miss.length?'⚠️':'✅'} Personal: ${n.map(x=>`${x[0]} ${crewN(x[2])}/${x[3]}`).join(' · ')}${miss.length?' · anställ under Personal':''}`)}};
 // Riv-verktyget först, behåll scrollen i verktygsraden och möjlighet att riva hela spaet
@@ -59,3 +59,9 @@ function spaCtl(html){const c=$('#ctl'),x=c?c.scrollLeft:0;ctl(html+`<button cla
 let spaAllAsk=0;function spaAll(){const n=spaParts();if(!n)return tell('Spaet är redan tomt.');if(Date.now()-spaAllAsk>4000){spaAllAsk=Date.now();return tell(`Tryck på 💥 Riv allt igen inom 4 sekunder för att riva alla ${n} delar. Du får tillbaka halva priset.`)}
  let v=0;S.spa.forEach((k,i)=>{if(k){v+=Math.round(SPA[k][2]/2);S.spa[i]=null}});cash(v,'Rev hela spaet');spaAllAsk=0;tell(`💥 Spaet är rivet. Du fick tillbaka ${kr(v)}.`);spaDraw()}
 const _sdT=spaDraw;spaDraw=()=>{_sdT();$('#hud').insertAdjacentHTML('afterbegin',`<span class="tool">${spaTool=='rm'?'🗑️ Riv: tryck på det du vill riva':`Bygger: ${SPA[spaTool][0]} ${SPA[spaTool][1]}`}</span>`)};
+// Personaldrivna delar kräver att personalen redan är anställd
+const NEEDSTAFF={massage:['masseur',2,'massör'],therapy:['masseur',2,'massör'],pool:['lifeguard',2,'badvakt'],jacuzzi:['lifeguard',2,'badvakt'],bar:['spahost',1,'spavärd']};
+const GROUP={masseur:['massage','therapy'],lifeguard:['pool','jacuzzi'],spahost:['bar']};
+const _cellS=spaCell;spaCell=i=>{const t=spaTool,n=NEEDSTAFF[t];if(n&&!S.spa[i]){const [role,per,name]=n,count=spaN(GROUP[role])+1,need=Math.ceil(count/per);
+ if(crewN(role)<need)return tell(`${SPA[t][1]} kräver personal: ${need} ${name}${need>1?(name=='massör'?'er':'ar'):''} för ${count} ${count==1?'sådan del':'sådana delar'} (1 per ${per}). Du har ${crewN(role)}. Anställ under Personal först.`)}_cellS(i)};
+const _sdN=spaDraw;spaDraw=()=>{_sdN();document.querySelectorAll('#ctl .seed').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/spaTool='(\w+)'/);if(m&&NEEDSTAFF[m[1]])b.querySelector('small').insertAdjacentHTML('beforeend',`<br>👤 ${NEEDSTAFF[m[1]][2]}`)})};
