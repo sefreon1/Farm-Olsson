@@ -175,7 +175,7 @@ const _dh=dayHook;dayHook=()=>{
 // ---------- Varje sekund ----------
 const _th=tickHook;tickHook=()=>{_th();const s=season();
  if(S.b.bees&&s!=3)S.hacc=Math.min(S.hives*3,S.hacc+S.hives/150*(S.orch.length?1.5:1));
- if(S.b.cafe&&S.t%20==0){const v=Math.round((15+Math.random()*25)*(1+S.rep/100)*(s==1?1.5:s==3?.6:1));S.m+=v;S.inc+=v;S.cafe+=v}
+ if(S.b.cafe&&S.t%20==0&&!(S.gods&&!crewN('cafe'))){const v=Math.round((15+Math.random()*25)*(1+S.rep/100)*(s==1?1.5:s==3?.6:1));S.m+=v;S.inc+=v;S.cafe+=v}
  if(S.urg&&S.t-S.urg.t>60){note('😕 Du hann inte hjälpa grannen.');S.urg=null}
  if(!S.urg&&lvl()>=4&&S.t>120&&Math.random()<1/240){const ok=URG.filter(u=>!u[2]||u[2]());const u=pick(ok);S.urg={i:u[0],txt:u[1],t:S.t,pay:300*(S.e+1)+Math.floor(Math.random()*300)}}};
 // Fler bedrifter

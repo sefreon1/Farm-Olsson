@@ -7,7 +7,7 @@ S.vines=S.vines||[];S.barrels=S.barrels||[];S.gb=S.gb||{};
 const vSlots=()=>[2,4,6,8][S.e],bCap=()=>4+((S.rooms||{}).vink?4:0),VMAT=600,VPICK=180,GBCAP=36,PER=6,MINAGE=1,grapeSeason=()=>season()==1||season()==2;
 const gbN=()=>(S.gb.rondo||0)+(S.gb.solaris||0),gHave=k=>(S.gb[k]||0)+(S.cel['k:'+k]||0);
 const bAge=b=>Math.max(0,(S.t-b.t)/DAY),bMul=b=>{const d=bAge(b);if(b.g=='rondo')return Math.min(4,1.5+d*.35);if(b.g=='rose')return d<=2?1.5+d*.45:Math.max(1.2,2.4-(d-2)*.12);return d<=3?1.5+d*.4:Math.max(1.2,2.7-(d-3)*.15)};
-const bVal=b=>Math.round(b.n*70*bMul(b)*((S.rooms||{}).vink?1.2:1)),wName=g=>GRAPE[g][1][0].toUpperCase()+GRAPE[g][1].slice(1);
+const bVal=b=>Math.round(b.n*70*bMul(b)*((S.rooms||{}).vink?1.2:1)*repMul()),wName=g=>GRAPE[g][1][0].toUpperCase()+GRAPE[g][1].slice(1);
 function gbAdd(g,n,el){let kept=0;for(let i=0;i<n;i++){if(gbN()<GBCAP){S.gb[g]=(S.gb[g]||0)+1;kept++}else sale('k:'+g,null)}if(kept)float(`+${kept} 🍇`,el);if(kept<n&&el)tell('Druvkorgen är full (36 klasar). Pressa vin så blir det plats. Resten såldes.')}
 function vTap(i,el){const v=S.vines[i];if(!v){const g=GRAPE[S.vg||'rondo'];if(S.m<g[2])return tell(`En vinranka kostar ${kr(g[2])} och du har ${kr(S.m)}.`);cash(-g[2],'Vinranka '+g[0]);S.vines[i]={g:S.vg||'rondo',t:S.t,p:S.t};return render()}
  if(S.t-v.t<VMAT)return tell(`Vinrankan växer. Den ger druvor om ${secs(VMAT-(S.t-v.t))}, på sommaren och hösten.`);if(!grapeSeason())return tell('Druvorna mognar bara på sommaren och hösten. Nu vilar vinrankorna.');

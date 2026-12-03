@@ -8,7 +8,7 @@ function morph(a,b){if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){a.repla
 function morphKids(a,b){const ac=[...a.childNodes],bc=[...b.childNodes];bc.forEach((n,i)=>{if(i<ac.length)morph(ac[i],n);else a.appendChild(n)});for(let i=bc.length;i<ac.length;i++)ac[i].remove()}
 function patchHTML(el,html){const t=document.createElement('div');t.innerHTML=html;morphKids(el,t)}
 const DAY=150,CAP=6,C={wheat:['🌾','Vete',5,12,20,1],carrot:['🥕','Morot',15,36,45,2],tomato:['🍅','Tomat',30,80,90,3],corn:['🌽','Majs',60,160,150,4],straw:['🍓','Jordgubbe',100,260,200,6],pumpkin:['🎃','Pumpa',180,480,300,8]},
-A={hen:['🐔','Höna',250,'🥚',30,60,8,2,'coop'],pig:['🐖','Gris',900,'🥓',140,150,25,4,'sty'],cow:['🐄','Ko',2000,'🥛',260,180,45,6,'stable'],duck:['🦆','Anka',450,'🥚',55,75,10,3,'coop'],rabbit:['🐇','Kanin',350,'🐰',60,80,8,2,'hutch'],goose:['🪿','Gås',600,'🪶',70,90,12,3,'coop'],sheep:['🐑','Får',1100,'🧶',150,150,20,4,'fold'],goat:['🐐','Get',1300,'🧀',180,160,22,5,'fold'],horse:['🏇','Häst (ridskola)',3000,'🎟️',220,90,50,5,'paddock']},
+A={hen:['🐔','Höna',250,'🥚',30,60,8,2,'coop'],pig:['🐖','Gris',900,'🥓',140,150,25,4,'sty'],cow:['🐄','Ko',2000,'🥛',120,180,45,6,'stable'],duck:['🦆','Anka',450,'🥚',55,75,10,3,'coop'],rabbit:['🐇','Kanin',350,'🐰',60,80,8,2,'hutch'],goose:['🪿','Gås',600,'🪶',70,90,12,3,'coop'],sheep:['🐑','Får',1100,'🧶',150,150,20,4,'fold'],goat:['🐐','Get',1300,'🧀',180,160,22,5,'fold'],horse:['🏇','Häst (ridskola)',3000,'🎟️',220,90,50,5,'paddock']},
 B={coop:['🛖','Hönsgård',400,2,'Plats för höns, gäss och ankor'],sty:['🐷','Grisstia',1200,4,'Plats för grisar'],stable:['🏚️','Ladugård',2000,6,'Kostall med plats för 6 kor'],hutch:['🐰','Kaninhus',600,2,'Plats för kaniner'],fold:['🐏','Fårhus',1800,4,'Plats för får och getter'],paddock:['🐴','Hage & ridskola',2500,5,'Plats för hästar som barn rider på'],saw:['🏭','Sågverk',3000,3,'Förädlar timmer till plankor, staket, möbler och stugor'],yard:['⚓','Båtvarv',8000,6,'Bygger båtar av plankor från sågverket'],gh:['🪴','Växthus',5000,5,'Odla apelsin, citron, lime, kiwi, ananas och mango'],brew:['🍺','MicroOlsson',6000,4,'Mikrobryggeri: köper säd från fälten och brygger öl'],fshop:['🏪','Gårdsbutik',3500,3,'Kunder köper öl, grödor och frukt för 50 % mer'],tractor:['🚜','Traktor',1200,3,'Skördar och sår ett helt fält på en gång']},
 W={hand:['🧑‍🌾','Dräng',300,60,'Skördar och sår automatiskt',1],herd:['👩‍🌾','Djurskötare',600,90,'Samlar in från djuren',5],lumber:['🪓','Skogshuggare',800,80,'Hugger mogna träd och planterar nya',4]},
 $=s=>document.querySelector(s),kr=n=>Math.round(n).toLocaleString('sv-SE')+' kr',N=()=>({n:3,p:Array(9).fill(null),c:null,h:[],k:0});
@@ -32,7 +32,7 @@ function chooser(f){const F=S.f[f],m=miss(f);return '<div class="seeds">'+Object
 const Q={row:['🛶','Roddbåt',4,90,1400,6],sail:['⛵','Segelbåt',10,180,4200,8],motor:['🚤','Motorbåt',16,300,8000,10]};
 function toYard(){const j=S.saw;if(!j||j.r!='plank'||S.t-j.t<P.plank[3])return;S.planks=(S.planks||0)+2;S.saw=null;render()}
 function build(k){const p=Q[k];if(S.boat||(S.planks||0)<p[2]||lvl()<p[5])return;S.planks-=p[2];S.boat={r:k,t:S.t};render()}
-function sellBoat(el){const j=S.boat,p=j&&Q[j.r];if(!p||S.t-j.t<p[3])return;cash(p[4],'Sålde '+p[1].toLowerCase());S.xp+=p[2]*10;S.boat=null;stat('boat');float('+'+p[4],el);render()}
+function sellBoat(el){const j=S.boat,p=j&&Q[j.r];if(!p||S.t-j.t<p[3])return;cash(Math.round(p[4]*repMul()),'Sålde '+p[1].toLowerCase());S.xp+=p[2]*10;S.boat=null;stat('boat');float('+'+p[4],el);render()}
 const G={orange:['🍊','Apelsin',40,110,120,5],lemon:['🍋','Citron',45,125,130,5],lime:['🍋‍🟩','Lime',50,140,140,6],kiwi:['🥝','Kiwi',70,200,180,7],pine:['🍍','Ananas',120,340,260,8],papaya:['🥭','Mango',150,420,300,9]};
 function pot(i,el){S.gh=S.gh||[];const p=S.gh[i];if(p){const g=G[p.c];if(S.t-p.t<g[4])return;sale('g:'+p.c,el);S.xp+=g[5]*3;S.gh[i]=null;}
  const g=G[S.gf||'orange'];if(lvl()>=g[5]&&S.m>=g[2]){cash(-g[2],'Plantor '+g[1].toLowerCase());S.gh[i]={c:S.gf||'orange',t:S.t}}render()}
@@ -53,7 +53,7 @@ function brewery(){const j=S.bj,L=lvl(),n=S.grain||0;let g=`<div class="sec bryg
 function wed(el){const w=S.wed,d=WD[S.e];if(!d)return;if(!w){if(S.m<d[0])return;cash(-d[0],'Bröllopsförberedelser');S.wed={t:S.t}}else{if(S.t-w.t<d[2])return;cash(d[1],'Bröllop');stat('wed');S.xp+=80;S.wed=null;float('+'+d[1],el)}render()}
 function wedCard(){const d=WD[S.e],w=S.wed;if(!d)return '<div class="card"><h2>💒 Bröllop</h2><small>Flytta till herrgård eller slott för att arrangera bröllop.</small></div>';
  const q=w?Math.min(1,(S.t-w.t)/d[2]):0;return `<div class="card"><h2>💒 Bröllop på ${['','','herrgården','slottet'][S.e]}</h2><div class="row"><span class="ic">${w?'👰':'💐'}</span><div>${w?(q<1?'Bröllopsfesten pågår':'Brudparet tackar för en fin dag'):'Arrangera ett bröllop'}<small>Kostar ${kr(d[0])} · ger ${kr(d[1])}</small>${w&&q<1?`<b class="bar"><i style="width:${q*100}%"></i></b>`:''}</div>${w?`<button class="btn" ${q<1?'disabled':''} onclick="wed(this)">Ta betalt</button>`:pbtn(d[0],1,'wed(this)')}</div></div>`}
-const item=k=>{const [t,x]=k.split(':');if(t=='a'){const d=A[x];return [d[3],AP[x],Math.round(d[4]*mul(k))]}const d=t=='c'?C[x]:t=='g'?G[x]:t=='k'?K[x]:O[x];return [d[0],d[1],Math.round((t=='o'?d[4]:d[3])*mul(k))]};
+const item=k=>{const [t,x]=k.split(':');if(t=='a'){const d=A[x];return [d[3],AP[x],Math.round(d[4]*mul(k)*repMul())]}const d=t=='c'?C[x]:t=='g'?G[x]:t=='k'?K[x]:O[x];return [d[0],d[1],Math.round((t=='o'?d[4]:d[3])*mul(k)*repMul())]};
 function addInv(k){S.inv=S.inv||{};S.inv[k]=(S.inv[k]||0)+1}
 function sale(k,el){const it=item(k);if(toOrder(k)){float('📜'+it[0],el);return}if(S.b.fshop){addInv(k);float('+1 '+it[0],el)}else{cash(it[2],'Sålde '+it[1].toLowerCase());float('+'+it[2],el)}}
 let cAcc=0,lastSale='',paused=1;
@@ -74,7 +74,7 @@ const fillW=()=>{while(S.w.length<E[S.e][5])S.w.push(-999)};
 function cut(i,el){const t=S.w[i];if(t==null){if(S.m<20)return;cash(-20,'Trädplantor');S.w[i]=S.t}else{if(S.t-t<TREE)return;S.logs=(S.logs||0)+1;S.xp+=6;stat('tree');S.w[i]=null;float('+1 🪵',el)}render()}
 const P={plank:['🪚','Plankor',1,30,260,3],fence:['🚧','Staketvirke',2,60,600,4],furn:['🪑','Möbler',3,120,1100,6],cabin:['🛖','Stugsats',6,240,2800,9]};
 function saw(k){const p=P[k];if(S.saw||(S.logs||0)<p[2]||lvl()<p[5])return;S.logs-=p[2];S.saw={r:k,t:S.t};render()}
-function sell(el){const j=S.saw,p=j&&P[j.r];if(!p||S.t-j.t<p[3])return;cash(p[4],'Sålde '+p[1].toLowerCase());S.xp+=p[2]*8;S.saw=null;float('+'+p[4],el);render()}
+function sell(el){const j=S.saw,p=j&&P[j.r];if(!p||S.t-j.t<p[3])return;cash(Math.round(p[4]*repMul()),'Sålde '+p[1].toLowerCase());S.xp+=p[2]*8;S.saw=null;float('+'+p[4],el);render()}
 function sellLogs(el){const n=S.logs||0;if(!n)return;cash(n*100,'Sålde timmer');S.logs=0;float('+'+n*100,el);render()}
 function mill(){const j=S.saw,L=lvl(),n=S.logs||0;let g=`<div class="sec skog"><h3>🏭 Sågverk <small>🪵 ${n} i lager</small></h3>`;
  if(j){const p=P[j.r],q=(S.t-j.t)/p[3];g+=`<div class="card" style="margin:0"><div class="row"><span class="ic">${p[0]}</span><div>${p[1]}<small>${q<1?'Sågas…':'Klart att sälja'}</small>${q<1?`<b class="bar"><i style="width:${q*100}%"></i></b>`:''}</div>${q>=1&&j.r=='plank'&&S.b.yard?'<button class="btn" onclick="toYard()">→ ⚓ 2 st</button>':''}<button class="btn" ${q<1?'disabled':''} onclick="sell(this)">${kr(p[4])}</button></div></div>`}
@@ -87,7 +87,7 @@ function moveCard(){const c=E[S.e],n=E[S.e+1],d=x=>`${x[3]} fält upp till ${x[4
 
 const PAL=[['Falu röd','#a8322a'],['Ockragul','#e2b544'],['Vit','#f2efe6'],['Duvblå','#6b8fb8'],['Salviagrön','#7f9f6e'],['Grafitgrå','#5a5d62'],['Rosa','#e3a1a8']],
 H0={veranda:['🪑','Veranda',2500,3,'Ger B&B-gästerna +25 %'],bnb:['🛏️','Gör om till B&B',6000,4,'Gäster betalar för att bo hos dig'],uterum:['🪟','Uterum',5000,5,'Ger B&B-gästerna +25 %'],pool:['🏊','Pool',7000,5,'B&B-gästerna badar och betalar +50 %'],ext:['🧱','Tillbyggnad',8000,6,'Fler gästrum: dubbel B&B-intäkt']},
-bnbRate=()=>{const u=S.h.u;return 150*(1+.25*!!u.veranda+.25*!!u.uterum+.5*!!u.pool)*(u.ext?2:1)*E[S.e][6]};
+bnbRate=()=>{const u=S.h.u;return 150*(1+.25*!!u.veranda+.25*!!u.uterum+.5*!!u.pool)*(u.ext?2:1)*E[S.e][6]*((S.up||{}).hotel?3:1)};
 function up(k){const d=H0[k];if(S.m<d[2]||S.h.u[k])return;cash(-d[2],'Byggde '+d[1].toLowerCase());S.h.u[k]=1;S.xp+=50;if(k=='bnb')S.h.g=S.t;render()}
 function paint(key,col){const c=key=='c'?400:200;if(S.m<c||S.h[key]==col)return;cash(-c,'Målade huset');S.h[key]=col;render()}
 function guests(el){if(S.t-S.h.g<120)return;const r=bnbRate();cash(r,'B&B-gäster');S.h.g=S.t;S.xp+=10;float('+'+r,el);render()}
@@ -117,7 +117,7 @@ const ripe=p=>p&&S.t-p.t>=C[p.c][4];
 function plant(f,i){const F=S.f[f];if(!F.c){S.pick=f;return}if(!inSeason(F.c)){S.pick=f;return}const c=C[F.c];if(S.m<c[2])return;cash(-c[2],'Utsäde '+c[1]);F.p[i]={c:F.c,t:S.t}}
 function harvest(f,i,el){const k=S.f[f].p[i].c,c=C[k];if(S.b.brew&&GR[k]){S.grain=(S.grain||0)+GR[k];float('+'+GR[k]+' 🌾',el)}else sale('c:'+k,el);S.xp+=c[5]*3;S.f[f].p[i]=null;done(f);stat('harv')}
 function tap(f,i,el){const p=S.f[f].p[i];if(!p)plant(f,i);else if(ripe(p)){harvest(f,i,el);plant(f,i)}render()}
-function collect(j,el){const a=S.an[j],d=A[a.k];if(S.t-a.t<d[5]*hm(a))return;if(a.k=='horse'||!(toOrder('a:'+a.k)||toCellar('a:'+a.k)))cash(d[4],'Sålde '+d[3]);else{float('+1 '+d[3],el);el=null}S.xp+=d[7]*2;a.t=S.t;float('+'+d[4],el);render()}
+function collect(j,el){const a=S.an[j],d=A[a.k];if(S.t-a.t<d[5]*hm(a))return;if(a.k=='horse'||!(toOrder('a:'+a.k)||toCellar('a:'+a.k)))cash(Math.round(d[4]*repMul()),'Sålde '+d[3]);else{float('+1 '+d[3],el);el=null}S.xp+=d[7]*2;a.t=S.t;float('+'+d[4],el);render()}
 function drive(f){if(!S.b.tractor||busy)return;const r=$('#f'+f).getBoundingClientRect(),t=document.createElement('div');busy=1;t.className='trac';t.textContent='🚜';t.style.left=r.left-40+'px';t.style.top=r.top+r.height/2-30+'px';document.body.append(t);
  t.animate([{transform:'scaleX(-1) translateX(0)'},{transform:`scaleX(-1) translateX(${-(r.width+40)}px)`}],{duration:1400,easing:'ease-in-out'}).onfinish=()=>{t.remove();busy=0;
  const F=S.f[f],c=C[F.c||'wheat'];let v=0,s=0,x=0;F.p.forEach((p,i)=>{if(ripe(p)){stat('harv');if(S.b.brew&&GR[p.c])S.grain=(S.grain||0)+GR[p.c];else if(toOrder('c:'+p.c)||toCellar('c:'+p.c));else if(S.b.fshop)addInv('c:'+p.c);else v+=item('c:'+p.c)[2];x+=C[p.c][5]*3;F.p[i]=null;done(f)}});

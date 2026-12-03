@@ -1,7 +1,7 @@
 // Farm-Olsson – jordkällare: spara skörd, frukt och öl till uppdragen.
 B.cellar=['🥔','Jordkällare',1500,3,'Lagra grödor, frukt och öl till uppdragen'];
 S.cel=S.cel||{};S.cs=S.cs??1;
-const celCap=()=>[20,40,80,150][S.e],celN=()=>Object.values(S.cel).reduce((a,b)=>a+b,0);
+const celCap=()=>[20,40,80,150][S.e]+((S.up||{}).cold?150:0),celN=()=>Object.values(S.cel).reduce((a,b)=>a+b,0);
 function toCellar(k){if(!S.b.cellar||!S.cs||celN()>=celCap())return false;S.cel[k]=(S.cel[k]||0)+1;return true}
 const _sale=sale;sale=(k,el)=>{if(!S.ord.some(o=>(o.got[k]||0)<(o.its[k]||0))&&toCellar(k)){float('+1 '+item(k)[0]+' 🥔',el);return}_sale(k,el)};
 function deliver(i){const o=S.ord[i];if(!o)return;S.ord=[o,...S.ord.filter(x=>x!==o)];let n=0;

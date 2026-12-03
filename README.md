@@ -31,6 +31,7 @@ Ett bondespel för mobilen. Börja på ett torp och arbeta dig upp till slott: o
 - `js/contract.js` – tydligare kontrakt
 - `js/staff3.js` – välj vad personalen gör
 - `js/howto.js` – hur man får tag i varor till uppdragen
+- `js/upgrades.js` – rykte styr priser, mer mjölk, uppgraderingar för slott och gods, krav på personal
 - `js/stable.js` – rader som scrollar i sidled står still när spelet ritas om
 - `js/boot.js` – startar spelet och pausar när skärmen släcks
 
