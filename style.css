@@ -183,3 +183,19 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;font-size:13px}
 .spac{aspect-ratio:1;border:0;border-radius:8px;background:repeating-conic-gradient(#e7f5f6 0 25%,#d6eef0 0 50%) 0 0/16px 16px;font-size:clamp(20px,7vw,34px);position:relative;cursor:pointer;padding:0}
 .spac.has{background:#bfe7ea}.spac i{position:absolute;right:2px;top:0;font-size:12px;font-style:normal}
 .sc-spa .sc-hud small{font-weight:400;opacity:.85}
+/* Översiktskarta */
+.maprow{max-width:460px;margin:0 auto 10px;display:flex;justify-content:flex-end}
+.sc-map .sc-stage{overflow:auto;background:#6fae3f}
+.map{position:relative;width:100%;min-height:150vw;max-height:none;background:radial-gradient(circle at 50% 12%,#9fd36a 0 18%,transparent 19%),linear-gradient(#86c957,#6fae3f)}
+.lake{position:absolute;right:-6%;bottom:2%;width:48%;height:16%;border-radius:50%;background:radial-gradient(#5fb0e0,#2d6f9e);box-shadow:0 0 0 6px #d9c08a}
+.road{position:absolute;left:49%;top:12%;width:2%;height:60%;background:#d9c08a;border-radius:4px}
+.mi{position:absolute;transform:translate(-50%,-50%);border:0;background:#fff8e8e6;border-radius:12px;padding:4px 6px;font-size:28px;line-height:1;text-align:center;box-shadow:0 3px 0 #0003;cursor:pointer;z-index:2}
+.mi small{display:block;font:700 10px var(--body);color:var(--ink);max-width:80px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi.big{font-size:44px}.mi.forest{font-size:20px;background:#2f5e2acc}.mi.forest small{color:#fff}
+.herd{position:absolute;transform:translateX(-50%);font-size:14px;white-space:nowrap;z-index:1}.herd b{font-size:10px}
+.fields{position:absolute;left:4%;right:4%;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.fpatch{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:1px;width:calc(16px*var(--n));border:3px solid #8e5a2c;background:#6e4426;padding:2px;border-radius:6px;cursor:pointer}
+.fpatch i{width:14px;height:14px;font-size:10px;font-style:normal;background:#8a5a36;display:grid;place-items:center}
+.crew{position:absolute;transform:translate(-50%,-50%);border:0;background:#3a2a1acc;color:#fff;border-radius:999px;padding:2px 6px;font-size:14px;z-index:3;cursor:pointer}
+.estates{position:absolute;left:4%;right:4%;bottom:20%;background:#fff8e8e6;border-radius:12px;padding:6px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;z-index:2}.estates small{width:100%;font-weight:700}.estates button{border:0;background:none;font-size:22px;cursor:pointer}
+.map{min-height:1150px}.mi.forest{transform:translate(0,-50%)}.estates{bottom:auto;top:93%}.lake{bottom:4%;height:12%}.road{height:62%}
