@@ -35,6 +35,7 @@ Ett bondespel för mobilen. Börja på ett torp och arbeta dig upp till slott: o
 - `js/foreman.js` – förman som väljer grödor på fälten
 - `js/spa.js` – spaet som man designar själv
 - `js/map.js` – översiktskarta över gården
+- `js/freeze.js` – frysen, tacka nej till beställningar, inga omöjliga beställningar
 - `js/stable.js` – rader som scrollar i sidled står still när spelet ritas om
 - `js/boot.js` – startar spelet och pausar när skärmen släcks
 

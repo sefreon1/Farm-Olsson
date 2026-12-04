@@ -4,7 +4,7 @@ const conNeed=k=>S.con&&S.con.k==k&&S.con.today<S.con.n,ordNeed=k=>S.ord.some(o=
 const _saC=sale;sale=(k,el)=>{if((conNeed(k)||ordNeed(k))&&toOrder(k)){float('📜 '+item(k)[0],el);return}_saC(k,el)};
 function producible(k){const [t,x]=k.split(':');if(t=='o')return !!S.b.brew;if(t=='k'&&!K[x])return false;if(t=='c')return inSeason(x);if(t=='g')return !!S.b.gh;if(t=='a')return S.an.some(a=>a.k==x&&!a.m);
  if(['apple','pear','cherry','honey'].includes(x))return season()!=3&&has(x);if(['rondo','solaris'].includes(x))return false;return has(x)}
-const _ocC=offerContract;offerContract=()=>{for(let i=0;i<8;i++){S.offer=null;_ocC();if(!S.offer||producible(S.offer.k))return}S.offer=null};
+const _ocC=offerContract;offerContract=()=>{for(let i=0;i<8;i++){S.offer=null;_ocC();if(!S.offer||okUntil(S.offer.k,day()+S.offer.days,S.offer.n*S.offer.days))return}S.offer=null};
 function conDeliver(){if(!S.con)return;const k=S.con.k,left=S.con.n-S.con.today,n=Math.min(left,have(k));if(!left)return tell('Dagens leverans är redan klar.');
  if(!n)return tell(`Du har ingen ${item(k)[1].toLowerCase()} i förråden. ${producible(k)?'Skörda eller tillverka så levereras den automatiskt.':'Den går inte att få fram just nu. Fundera på att avbryta kontraktet.'}`);
  take(k,n);S.con.today+=n;if(S.con.today>=S.con.n)note(`✅ Dagens leverans till ${S.con.w} är klar.`);tell(`📦 Du levererade ${n} ${item(k)[1].toLowerCase()} till ${S.con.w}.`);render()}
